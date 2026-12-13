@@ -20,11 +20,26 @@ SKIP = {
 }
 
 
+def inventory():
+    files = {}
+    for directory, dirs, names in os.walk(core.DATA, followlinks=False):
+        dirs[:] = [d for d in dirs if d not in SKIP and not (Path(directory) / d).is_symlink()]
+        for name in names:
+            file = Path(directory) / name
+            if file.is_symlink() or name.startswith('.runner-') or name.endswith(('.tmp', '.part')):
+                continue
+            stat = file.stat()
+            files[file] = (stat.st_size, stat.st_mtime_ns)
+    return files
+
+
 def create(queue):
     import audio_engine
 
-    with core.LOCK, audio_engine.MUTEX:
-        if queue.public().get("active") or any(
+    if queue.public().get('active'):
+        raise core.UserError('Pause audio generation before backing up.')
+    with audio_engine.MUTEX, core.LOCK:
+        if any(
             (j.get("running") for j in audio_engine.JOBS.values())
         ):
             raise core.UserError("Pause audio generation before backing up.")
@@ -37,6 +52,8 @@ def create(queue):
                     "Wait for the current Codex request to finish before backing up."
                 )
         folder = core.DATA / "backups"
+        if folder.is_symlink():
+            raise core.UserError('Linked backup storage is not supported.')
         folder.mkdir(mode=448, exist_ok=True)
         if os.name != "nt":
             folder.chmod(448)
@@ -45,6 +62,7 @@ def create(queue):
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 384)
         os.close(fd)
         try:
+            original_files = inventory()
             with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
                 for directory, dirs, files in os.walk(core.DATA, followlinks=False):
                     dirs[:] = [
@@ -70,6 +88,8 @@ def create(queue):
                             raise core.UserError(
                                 "A file changed during backup. Stop background work and try again."
                             )
+                if inventory() != original_files:
+                    raise core.UserError('Activity data changed during backup. Stop background work and try again.')
                 archive.writestr(
                     "RESTORE.txt",
                     "Stop Studio and its runners. Keep a copy of current data. Restore the entire data folder, including .secrets, into your installation. Keep your private .env separately. Models must be downloaded again. This ZIP contains private API keys: store it securely.\n",
