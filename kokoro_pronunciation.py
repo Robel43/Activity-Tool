@@ -1,11 +1,14 @@
 """Require pronunciation coverage before Kokoro can synthesize a recording."""
 
+
 def prepare_runtime(model_dir):
     """Use the writable model cache for phonemizer's temporary library copies."""
     import tempfile
-    directory = model_dir / 'runtime-tmp'
+
+    directory = model_dir / "runtime-tmp"
     directory.mkdir(parents=True, exist_ok=True, mode=448)
     tempfile.tempdir = str(directory.resolve())
+
 
 class CheckedPronunciation:
     """Keep the normal dictionary and reject words with no speech sounds."""
@@ -18,17 +21,28 @@ class CheckedPronunciation:
 
     def __call__(self, text, *args, **kwargs):
         phonemes, tokens = self.converter(text, *args, **kwargs)
-        missing = [token.text for token in tokens if any((c.isalnum() for c in token.text)) and (not (token.phonemes or '').strip())]
+        missing = [
+            token.text
+            for token in tokens
+            if any((c.isalnum() for c in token.text)) and (not (token.phonemes or "").strip())
+        ]
         if missing:
             import core
-            words = ', '.join(dict.fromkeys(missing))
-            raise core.UserError('Kokoro could not pronounce: ' + words + '. This recording was not saved. Check the spelling or use another voice engine.')
+
+            words = ", ".join(dict.fromkeys(missing))
+            raise core.UserError(
+                "Kokoro could not pronounce: "
+                + words
+                + ". This recording was not saved. Check the spelling or use another voice engine."
+            )
         return (phonemes, tokens)
+
 
 def configure_pronunciation(pipeline, fallback=None):
     """Explicitly enable the installed offline fallback; never silently omit names."""
     if fallback is None:
         from misaki.espeak import EspeakFallback
+
         fallback = EspeakFallback(british=False)
     converter = pipeline.g2p
     converter.fallback = fallback

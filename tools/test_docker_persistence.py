@@ -1,58 +1,92 @@
 """CI-only isolated Docker health/mode/restart test using a synthetic key."""
+
 import json
-from pathlib import Path
 import subprocess
 import time
 import urllib.request
 import uuid
+from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def docker(*args):
-    return subprocess.check_output(['docker', *args], cwd=ROOT, text=True).strip()
+    return subprocess.check_output(["docker", *args], cwd=ROOT, text=True).strip()
 
 
 def main():
-    token=uuid.uuid4().hex[:12]
-    container='studio-ci-'+token
-    volume='studio-ci-data-'+token
-    image='activity-studio-ci:'+token
-    created=False
+    token = uuid.uuid4().hex[:12]
+    container = "studio-ci-" + token
+    volume = "studio-ci-data-" + token
+    image = "activity-studio-ci:" + token
+    created = False
     try:
-        subprocess.run(['docker','build','-t',image,'.'],cwd=ROOT,check=True)
-        docker('volume','create',volume)
-        docker('run','--detach','--name',container,'--read-only','--tmpfs','/tmp:mode=1777', '-p','127.0.0.1::8765','--volume',volume+':/data',image)
-        created=True
-        port=docker('port',container,'8765/tcp').rsplit(':',1)[-1]
-        base='http://127.0.0.1:'+port
+        subprocess.run(["docker", "build", "-t", image, "."], cwd=ROOT, check=True)
+        docker("volume", "create", volume)
+        docker(
+            "run",
+            "--detach",
+            "--name",
+            container,
+            "--read-only",
+            "--tmpfs",
+            "/tmp:mode=1777",
+            "-p",
+            "127.0.0.1::8765",
+            "--volume",
+            volume + ":/data",
+            image,
+        )
+        created = True
+        port = docker("port", container, "8765/tcp").rsplit(":", 1)[-1]
+        base = "http://127.0.0.1:" + port
+
         def ready():
-            deadline=time.monotonic()+100
-            while time.monotonic()<deadline:
+            deadline = time.monotonic() + 100
+            while time.monotonic() < deadline:
                 try:
-                    with urllib.request.urlopen(base+'/healthz',timeout=3) as response:
-                        if json.load(response)['status']=='ok':return
-                except OSError:pass
+                    with urllib.request.urlopen(base + "/healthz", timeout=3) as response:
+                        if json.load(response)["status"] == "ok":
+                            return
+                except OSError:
+                    pass
                 time.sleep(1)
-            raise RuntimeError('Container did not become healthy')
+            raise RuntimeError("Container did not become healthy")
+
         ready()
-        raw=json.dumps({'text':'synthetic-ci-key-1234'}).encode()
-        request=urllib.request.Request(base+'/api/keys',data=raw,headers={'Content-Type':'application/json','X-Requested-With':'ActivityStudio'})
-        with urllib.request.urlopen(request,timeout=10) as response:assert len(json.load(response)['keys'])==1
-        docker('restart',container);ready()
-        with urllib.request.urlopen(base+'/api/state',timeout=15) as response:
-            state=json.load(response)
-            assert len(state['keys'])==1 and state['keys'][0]['suffix']=='1234'
-        docker('exec',container,'python','-c',"from pathlib import Path; p=Path('/data/.secrets/audio-keys.json'); assert p.stat().st_mode & 0o777 == 0o600; assert p.parent.stat().st_mode & 0o777 == 0o700")
-        deadline=time.monotonic()+60
-        while time.monotonic()<deadline:
-            if docker('inspect','--format','{{.State.Health.Status}}',container)=='healthy':break
+        raw = json.dumps({"text": "synthetic-ci-key-1234"}).encode()
+        request = urllib.request.Request(
+            base + "/api/keys",
+            data=raw,
+            headers={"Content-Type": "application/json", "X-Requested-With": "ActivityStudio"},
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            assert len(json.load(response)["keys"]) == 1
+        docker("restart", container)
+        ready()
+        with urllib.request.urlopen(base + "/api/state", timeout=15) as response:
+            state = json.load(response)
+            assert len(state["keys"]) == 1 and state["keys"][0]["suffix"] == "1234"
+        docker(
+            "exec",
+            container,
+            "python",
+            "-c",
+            "from pathlib import Path; p=Path('/data/.secrets/audio-keys.json'); assert p.stat().st_mode & 0o777 == 0o600; assert p.parent.stat().st_mode & 0o777 == 0o700",
+        )
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            if docker("inspect", "--format", "{{.State.Health.Status}}", container) == "healthy":
+                break
             time.sleep(2)
-        else:raise RuntimeError('Docker HEALTHCHECK did not become healthy')
-        print('Docker health check, secret modes and synthetic-key restart persistence passed.')
+        else:
+            raise RuntimeError("Docker HEALTHCHECK did not become healthy")
+        print("Docker health check, secret modes and synthetic-key restart persistence passed.")
     finally:
-        if created:subprocess.run(['docker','rm','--force',container],check=False)
-        subprocess.run(['docker','volume','rm',volume],check=False)
+        if created:
+            subprocess.run(["docker", "rm", "--force", container], check=False)
+        subprocess.run(["docker", "volume", "rm", volume], check=False)
 
 
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    main()
