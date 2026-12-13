@@ -9,7 +9,12 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-docker compose up -d --build
+docker image inspect activity-studio-studio:latest >nul 2>nul
+if errorlevel 1 (
+  docker compose up -d --build studio
+) else (
+  docker compose up -d --no-build studio
+)
 if errorlevel 1 (
   echo Studio could not start. Check that Docker Desktop is running.
   pause

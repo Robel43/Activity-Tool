@@ -87,6 +87,23 @@ def main():
             time.sleep(2)
         else:
             raise RuntimeError("Docker HEALTHCHECK did not become healthy")
+        from code_only_update import build_image
+
+        candidate = build_image("docker", ROOT, image, token)
+        dependency_check = "import importlib.metadata as m; print(m.version('Pillow'))"
+        before = docker("run", "--rm", "--network", "none", "--entrypoint", "python", image, "-c", dependency_check)
+        after = docker("run", "--rm", "--network", "none", "--entrypoint", "python", candidate, "-c", dependency_check)
+        assert before == after, 'The code-only update changed an installed dependency'
+        docker("rm", "--force", container)
+        created = False
+        docker("run", "--detach", "--name", container, "--read-only", "--tmpfs", "/tmp:mode=1777", "-p", "127.0.0.1::8765", "--volume", volume + ":/data", candidate)
+        created = True
+        port = docker("port", container, "8765/tcp").rsplit(":", 1)[-1]
+        base = "http://127.0.0.1:" + port
+        ready()
+        with urllib.request.urlopen(base + "/api/state", timeout=15) as response:
+            assert json.load(response)['keys'][0]['suffix'] == '1234'
+        print('Code-only overlay preserved the installed dependency and saved key without an AI rebuild.')
         print("Docker health check, secret modes and synthetic-key restart persistence passed.")
     finally:
         if created:

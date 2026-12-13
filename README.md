@@ -191,11 +191,20 @@ Keep the **entire `data` folder**, including hidden files/subfolders, plus your 
 
 Before updating, finish or pause audio jobs, stop the runner, stop Studio and make a separate backup of `data` and `.env`. Then:
 
-```powershell
-docker compose stop
-git pull --ff-only
-docker compose up -d --build
-```
+For an existing installation with working local Kokoro, download the updated source
+without replacing `data` or `.env`, then run **Update Studio.cmd**. It uses the
+existing container's exact image as its runtime base, verifies local AI dependencies,
+checks preservation before/after, and replaces application code only. It does not
+install AI packages or download models. If a code build fails, the working container
+is kept; failed post-update verification restores the previous image.
+
+For a Git checkout, update the source first with `git pull --ff-only`, then run
+`Update Studio.cmd`. The helper is for an already running local-AI installation;
+use the installation sections above for a fresh machine. A small accessibility
+engine download may be needed when upgrading an older image that lacks axe.
+
+`Start Studio.cmd` now starts an existing image with `--no-build`. It only builds
+when no installed image exists, avoiding repeated local-AI downloads at startup.
 
 Restart the runner and reload with **Ctrl+F5**. Keep `INSTALL_LOCAL_AI=1` if enabled. Never replace existing data with an empty folder from another installation.
 
