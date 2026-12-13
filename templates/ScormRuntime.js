@@ -32,8 +32,8 @@ function commit() {
 }
 function progress(record) {
   if (!initialized || terminated) return;
-  const earned = [...new Set((record.earned || []).filter(x => Number.isInteger(x) && x >= 0 && x < 6))];
-  const skipped = [...new Set((record.skipped || []).filter(x => Number.isInteger(x) && x >= 0 && x < 6))];
+  const earned = [...new Set((Array.isArray(record.earned) ? record.earned : []).filter(x => Number.isInteger(x) && x >= 0 && x < 6))];
+  const skipped = [...new Set((Array.isArray(record.skipped) ? record.skipped : []).filter(x => Number.isInteger(x) && x >= 0 && x < 6))];
   const stage = Math.max(0, Math.min(5, Number(record.stage) || 0));
   const frontier = Math.max(stage, Math.min(5, Number(record.frontier) || 0));
   const bookmark = {earned, skipped, stage, frontier};
