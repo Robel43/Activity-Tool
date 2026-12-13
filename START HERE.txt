@@ -1,0 +1,24 @@
+ACTIVITY STUDIO WEB 1.21
+
+Read README.md for complete installation and usage instructions.
+
+SOURCE INSTALL
+1. Start Docker Desktop with Linux containers.
+2. For a fresh installation only, copy .env.example to .env.
+3. Run docker compose up -d --build in this folder.
+4. Open http://127.0.0.1:8765.
+
+LOCAL AUDIO
+Set INSTALL_LOCAL_AI=1 in .env before building.
+Run docker compose run --rm studio python tools/download_models.py.
+Choose Kokoro in Settings after downloading its models.
+
+RUNNER
+Install host Python 3.12 and the official Codex CLI; sign in with ChatGPT.
+Use Start Codex Runner.cmd or the explicit command in README.md.
+
+Keep the complete data folder, hidden files and private .env when updating.
+Never upload them to GitHub. Transfer unfinished projects using the tool.
+
+Automatic Rise publishing is removed. Rise ZIP import remains available.
+This source download does not include a prebuilt runtime or AI models.

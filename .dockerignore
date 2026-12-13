@@ -1,0 +1,14 @@
+data
+.git
+.env
+__pycache__
+**/__pycache__
+tests
+test_*.py
+*.zip
+*.png
+*.log
+
+.rise-runtime
+
+release-backups

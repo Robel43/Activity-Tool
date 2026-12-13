@@ -1,0 +1,2 @@
+# faster-whisper 1.2 requires the metadata_errors argument removed in PyAV 19.
+av==16.1.0

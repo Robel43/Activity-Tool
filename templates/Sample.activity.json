@@ -1,0 +1,576 @@
+{
+  "Version": 1,
+  "Title": "Asking for Clarification",
+  "Category": "Communication Skills",
+  "Goal": "Pause, ask for clear information, listen, and try the task.",
+  "Character": "Noah",
+  "CharacterDescription": "Noah is a 27-year-old adult man with short dark curly hair, medium brown skin, a navy long-sleeved shirt and a beige pottery apron. His instructor Mark is a middle-aged man with short grey hair and a green shirt. Keep their faces, clothing and hairstyles consistent.",
+  "Notes": "Editable example. Import or generate realistic landscape images before use.",
+  "Levels": "Both",
+  "Reviewed": false,
+  "ReviewedFingerprint": null,
+  "Scenes": [
+    {
+      "Title": "Meet Noah",
+      "Text": "Noah is an adult at a pottery class. He is learning to make a clay bowl.",
+      "LowerText": "Noah is at pottery class. He is making a bowl.",
+      "ImagePrompt": "Noah at a pottery table with a clay bowl and his instructor nearby. Photorealistic landscape scene. Use the same characters and clothing.",
+      "Alt": "Noah at a pottery table with a clay bowl and his instructor nearby.",
+      "ImageFile": null,
+      "ImageFingerprint": null,
+      "ImageApproved": false
+    },
+    {
+      "Title": "The instruction is unclear",
+      "Text": "The instructor explains the next step quickly. Noah is not sure what to do.",
+      "LowerText": "The instructor talks quickly. Noah is not sure what to do.",
+      "ImagePrompt": "Noah listening to the instructor demonstrate a pottery step. Photorealistic landscape scene. Use the same characters and clothing.",
+      "Alt": "Noah listening to the instructor demonstrate a pottery step.",
+      "ImageFile": null,
+      "ImageFingerprint": null,
+      "ImageApproved": false
+    },
+    {
+      "Title": "Pause and notice",
+      "Text": "Noah feels unsure. He pauses and decides to ask a question.",
+      "LowerText": "Noah feels unsure. He pauses before asking for help.",
+      "ImagePrompt": "Noah pausing thoughtfully at the pottery table, with relaxed hands. Photorealistic landscape scene. Use the same characters and clothing.",
+      "Alt": "Noah pausing thoughtfully at the pottery table, with relaxed hands.",
+      "ImageFile": null,
+      "ImageFingerprint": null,
+      "ImageApproved": false
+    },
+    {
+      "Title": "Ask a clear question",
+      "Text": "Noah asks, \"Could you show me that step again, please?\" The instructor shows him slowly.",
+      "LowerText": "Noah asks, \"Please show me again.\" The instructor shows him slowly.",
+      "ImagePrompt": "Noah asking the instructor for help as the instructor demonstrates the bowl. Photorealistic landscape scene. Use the same characters and clothing.",
+      "Alt": "Noah asking the instructor for help as the instructor demonstrates the bowl.",
+      "ImageFile": null,
+      "ImageFingerprint": null,
+      "ImageApproved": false
+    },
+    {
+      "Title": "Understand and try",
+      "Text": "Noah watches and tries the step. Asking for help makes the task clearer.",
+      "LowerText": "Noah watches and tries again. Now he knows what to do.",
+      "ImagePrompt": "Noah working confidently on his clay bowl while the instructor offers support. Photorealistic landscape scene. Use the same characters and clothing.",
+      "Alt": "Noah working confidently on his clay bowl while the instructor offers support.",
+      "ImageFile": null,
+      "ImageFingerprint": null,
+      "ImageApproved": false
+    }
+  ],
+  "Questions": [
+    {
+      "Prompt": "How does Noah feel?",
+      "Items": [
+        {
+          "Text": "Unsure about the next step.",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        },
+        {
+          "Text": "Ready to leave the class.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Noah is unsure because the next step is not clear.",
+      "RetryFeedback": "Think about what helped Noah understand the next step."
+    },
+    {
+      "Prompt": "What can Noah do first?",
+      "Items": [
+        {
+          "Text": "Guess without checking.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Pause and take a moment.",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        }
+      ],
+      "CorrectFeedback": "Pausing gives Noah time to ask for help.",
+      "RetryFeedback": "Think about what helped Noah understand the next step."
+    },
+    {
+      "Prompt": "What can Noah ask?",
+      "Items": [
+        {
+          "Text": "Please show me again.",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        },
+        {
+          "Text": "Please hide the clay.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Noah asks to see the step again.",
+      "RetryFeedback": "Think about what helped Noah understand the next step."
+    },
+    {
+      "Prompt": "What can Noah do while Mark shows him?",
+      "Items": [
+        {
+          "Text": "Look away from the table.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Watch the step.",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        }
+      ],
+      "CorrectFeedback": "Watching the demonstration helps Noah understand the step.",
+      "RetryFeedback": "Think about what helped Noah understand the next step."
+    },
+    {
+      "Prompt": "What can Noah do after he understands?",
+      "Items": [
+        {
+          "Text": "Try the step.",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        },
+        {
+          "Text": "Hide his bowl.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Trying the step helps Noah use the clearer instruction.",
+      "RetryFeedback": "Think about what helped Noah understand the next step."
+    }
+  ],
+  "RiseQuestions": [
+    {
+      "Type": "dragdrop",
+      "Title": "Helpful clarification choices",
+      "Instruction": "Sort the responses Noah could use when an instruction is unclear.",
+      "Targets": [
+        "Helpful",
+        "Not helpful"
+      ],
+      "Items": [
+        {
+          "Text": "Ask to see the step again.",
+          "Target": "Helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Listen to the explanation.",
+          "Target": "Helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Pretend to understand.",
+          "Target": "Not helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Guess without checking.",
+          "Target": "Not helpful",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer."
+    },
+    {
+      "Type": "matching",
+      "Title": "Connect the skill and its meaning",
+      "Instruction": "Match each clarification skill to what it means.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "Pause",
+          "Target": "Take a moment before acting.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Ask",
+          "Target": "Request clearer information.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Listen",
+          "Target": "Pay attention to the answer.",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer."
+    },
+    {
+      "Type": "scenario",
+      "Title": "An unclear instruction",
+      "Instruction": "Mark says, \"Put that over there.\" Noah does not know where. What can he say?",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "Could you show me where, please?",
+          "Target": "",
+          "Order": 0,
+          "Correct": true
+        },
+        {
+          "Text": "I will put it anywhere.",
+          "Target": "",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer."
+    }
+  ],
+  "Stages": [
+    {
+      "Type": "chat",
+      "Title": "Ask for the explanation you need",
+      "Instruction": "Match each reply to a message.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "The instructor explains a step quickly.",
+          "Target": "Could you show me that step again?",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "You need the directions at a slower pace.",
+          "Target": "Could you explain it more slowly?",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "You want to follow the steps in order.",
+          "Target": "Could we do one step at a time?",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "messenger",
+      "Theme": "conversation",
+      "DesignNote": "A phone conversation lets the learner practise useful requests in context.",
+      "Basis": "concept",
+      "StoryScenes": []
+    },
+    {
+      "Type": "sort",
+      "Title": "Sort helpful responses",
+      "Instruction": "Group the helpful and unhelpful responses.",
+      "Targets": [
+        "Helpful",
+        "Not helpful"
+      ],
+      "Items": [
+        {
+          "Text": "Ask a clear question.",
+          "Target": "Helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Listen to the answer.",
+          "Target": "Helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Pretend to understand.",
+          "Target": "Not helpful",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Ignore the explanation.",
+          "Target": "Not helpful",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "shelves",
+      "Theme": "conversation",
+      "DesignNote": "Practise asking for clearer directions through a short, practical task connected to Noah.",
+      "Basis": "concept",
+      "StoryScenes": []
+    },
+    {
+      "Type": "scan",
+      "Title": "Explore the help toolkit",
+      "Instruction": "Explore the steps for asking clear questions.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "The instruction",
+          "Target": "Notice which step is unclear.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Your request",
+          "Target": "Say which explanation would help.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "The demonstration",
+          "Target": "Watch the step before trying it.",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "inspection",
+      "Theme": "work",
+      "DesignNote": "An inspection station makes the learner actively explore the steps behind asking for clarification.",
+      "Basis": "concept",
+      "StoryScenes": []
+    },
+    {
+      "Type": "match",
+      "Title": "Match the useful questions",
+      "Instruction": "Match each question to the information Noah needs.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "Where should it go?",
+          "Target": "The place",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Which tool should I use?",
+          "Target": "The object",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "What time should I return?",
+          "Target": "The time",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "toolkit",
+      "Theme": "conversation",
+      "DesignNote": "Practise asking for clearer directions through a short, practical task connected to Noah.",
+      "Basis": "story",
+      "StoryScenes": [
+        4
+      ]
+    },
+    {
+      "Type": "match",
+      "Title": "Remember the clarification skills",
+      "Instruction": "Match each action to Noah's situation.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "Pause",
+          "Target": "Take a moment.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Ask",
+          "Target": "Request information.",
+          "Order": 0,
+          "Correct": false
+        },
+        {
+          "Text": "Listen",
+          "Target": "Hear the answer.",
+          "Order": 0,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "toolkit",
+      "Theme": "conversation",
+      "DesignNote": "Practise asking for clearer directions through a short, practical task connected to Noah.",
+      "Basis": "story",
+      "StoryScenes": [
+        3,
+        5
+      ]
+    },
+    {
+      "Type": "build",
+      "Title": "Build a clear request",
+      "Instruction": "Build a polite request for help.",
+      "Targets": [],
+      "Items": [
+        {
+          "Text": "Please",
+          "Target": "",
+          "Order": 1,
+          "Correct": false
+        },
+        {
+          "Text": "show me",
+          "Target": "",
+          "Order": 2,
+          "Correct": false
+        },
+        {
+          "Text": "that step",
+          "Target": "",
+          "Order": 3,
+          "Correct": false
+        },
+        {
+          "Text": "again.",
+          "Target": "",
+          "Order": 4,
+          "Correct": false
+        }
+      ],
+      "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+      "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+      "Layout": "message",
+      "Theme": "conversation",
+      "DesignNote": "Practise asking for clearer directions through a short, practical task connected to Noah.",
+      "Basis": "concept",
+      "StoryScenes": []
+    }
+  ],
+  "VideoScripts": {
+    "LowerLevel": {
+      "Presenter": "Friendly, professional presenter with a warm, steady delivery.",
+      "OnScreenVisuals": "Use the same Noah, instructor and pottery-class images as the story, beside the presenter. Keep spoken narration separate from visual directions.",
+      "Scenes": [
+        {
+          "Title": "Introduction",
+          "Speech": "Hi, today we are going to learn about Asking for Clarification. Asking for clarification means asking someone to explain something you do not understand. Clear directions help us know what to do. We can ask someone to explain or show a step again. Let us see how Noah does this at pottery class.",
+          "VisualDirection": "Presenter beside the existing opening pottery-class image and an Activity title card.",
+          "StoryScenes": [
+            1
+          ]
+        },
+        {
+          "Title": "When the directions are unclear",
+          "Speech": "Noah is making a clay bowl. His instructor speaks quickly, and Noah is unsure about the steps. People may need information at a different pace. Asking again can make the directions clearer, so we do not have to guess.",
+          "VisualDirection": "Show the story images of Noah making a bowl and listening to the instructor.",
+          "StoryScenes": [
+            1,
+            2
+          ]
+        },
+        {
+          "Title": "Asking for a clearer demonstration",
+          "Speech": "Noah pauses and asks, \"Please show me again.\" The instructor shows the steps slowly. Try saying which part you need help with. You can ask for one step at a time. A clear request tells the other person what would help.",
+          "VisualDirection": "Use the existing pause and request images. Show the practised request briefly as on-screen words.",
+          "StoryScenes": [
+            3,
+            4
+          ]
+        },
+        {
+          "Title": "Watching and trying again",
+          "Speech": "Noah watches the demonstration and tries the step. Watching first can help us connect the words with the action. If a step is still unclear, you can ask to see it again.",
+          "VisualDirection": "Show the existing image of Noah watching and trying the step.",
+          "StoryScenes": [
+            5
+          ]
+        },
+        {
+          "Title": "Activity Summary",
+          "Speech": "Today, Noah showed us how asking for help can make directions clearer. Pause when you are unsure. Ask someone to explain or show the step, then watch and listen before trying. You can ask again if needed. Thanks for watching.",
+          "VisualDirection": "Return to the presenter beside the final story image, with the keywords Pause, Ask, Listen and Try.",
+          "StoryScenes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "Level1": {
+      "Presenter": "Friendly, professional presenter with a warm, steady delivery.",
+      "OnScreenVisuals": "Use the same Noah, instructor and pottery-class images as the story, beside the presenter. Keep spoken narration separate from visual directions.",
+      "Scenes": [
+        {
+          "Title": "Introduction",
+          "Speech": "Hi, today we are going to learn about Asking for Clarification. Clarification means asking someone to explain information that is unclear. It matters because clear directions help us understand the next step instead of guessing. We can ask for a slower explanation or a demonstration. We will use Noah at pottery class as our example.",
+          "VisualDirection": "Presenter beside the existing opening pottery-class image and an Activity title card.",
+          "StoryScenes": [
+            1
+          ]
+        },
+        {
+          "Title": "When the directions are unclear",
+          "Speech": "Noah is making a clay bowl, but his instructor speaks quickly. Noah is unsure what to do. The pace or amount of information can make a task harder to follow. Needing another explanation does not mean someone cannot learn the task. A useful tip is to notice the point where the directions stop making sense.",
+          "VisualDirection": "Show the story images of Noah making a bowl and listening to the instructor.",
+          "StoryScenes": [
+            1,
+            2
+          ]
+        },
+        {
+          "Title": "Asking for a clearer demonstration",
+          "Speech": "Noah pauses and asks, \"Could you show me that step again, please?\" His instructor demonstrates slowly. This request works because it names the support Noah needs: seeing the step again. In a similar situation, you could ask for a slower explanation or one step at a time. Choose the kind of explanation that helps you.",
+          "VisualDirection": "Use the existing pause and request images. Show the practised request briefly as on-screen words.",
+          "StoryScenes": [
+            3,
+            4
+          ]
+        },
+        {
+          "Title": "Watching and trying again",
+          "Speech": "Noah watches the demonstration and tries the step. Seeing the action can make spoken directions easier to understand. Give yourself time to watch and listen before starting. If you are still unsure, ask a further question rather than assuming you must already understand.",
+          "VisualDirection": "Show the existing image of Noah watching and trying the step.",
+          "StoryScenes": [
+            5
+          ]
+        },
+        {
+          "Title": "Activity Summary",
+          "Speech": "Asking for clarification is a practical way to take part in learning. Noah kept the same goal and asked for the information he needed. Remember to pause, say what is unclear, and ask for an explanation or demonstration. You can use this approach when learning another everyday task too. Thanks for watching.",
+          "VisualDirection": "Return to the presenter beside the final story image, with the keywords Pause, Ask, Listen and Try.",
+          "StoryScenes": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Personal projects, recordings, settings, keys, exports and browser profiles
+data/
+.env
+.env.*
+!.env.example
+.secrets/
+**/auth.json
+**/token
+**/stored_tokens
+.rise-runtime/
+.browser-profile/
+release-backups/
+node_modules/
+.venv/
+venv/
+runtime/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.log
+*.zip
+*.tar
+*.wav
+*.pth
+*.pt
+tools/codex-cli-location.txt
+installation-defaults.json

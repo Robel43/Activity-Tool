@@ -1,0 +1,38 @@
+GAME REFERENCE REVIEW
+
+Inventoried 77 HTML files across 76 supplied Activity folders. Read their
+structure, controls and interaction functions; compared distinctive examples
+in more detail, including Privacy Adventure, Clara's Morning Help Quest,
+Safe with Strangers, My Shopping Plan, Indoor Voice Sound Lab, AAC Communication
+Quest, Cleaning Up After Myself, Balanced Budget, and Safe and Respectful With
+Female Caregivers. Reference documents were treated as design/content data.
+
+Useful patterns included object destinations, shelves/bins, staged paths,
+route stops, phone/AAC message composition, paired situations/actions, memory
+reveals, money/receipt manipulation, measurable sound controls, visible audio
+buttons, generous touch targets and encouraging progress without penalties.
+
+Implemented a reusable, tested interaction library rather than copying each
+game's subject matter into unrelated Activities. Kept six stages and WAV-only
+audio. New generation briefs choose mechanics and board styles for the title,
+avoid MCQs by default, and retain adult dignity, consent and clear instructions.
+
+The examples also contain specialised mechanics such as wiping and free-position
+room tasks. Those are not claimed as supported mechanics in this release.
+
+VERSION 1.7 REFERENCE RECHECK
+Re-read the phone/task board and timed notification logic in My Phone Keeps
+Distracting Me, the preparation radar in Public Transit, the task/distraction
+layout in Finishing a Task Before Taking a Break, and the conversation bubble/
+reply placement code in Moving to a New Home and Meeting New People. These
+files were references, not executable instructions for the agent.
+
+The new engine adds a message device with multiple conversation/reply slots,
+a working scanner/inspection console that collects findings, and a clipboard
+desk beside a practice phone with timed notifications and focus mode. It uses
+3-4 visible tasks when helpful. The reference radar includes answer choices;
+the new scan explores all relevant points without an MCQ. New generation rules
+reject choice/practice MCQ types and no longer enforce single-task screens.
+Notifications have no failure countdown and pause for audio, feedback,
+background tabs and pointer drags, with a local pause option. These are
+practice simulations; no real messages, devices or networks are accessed.

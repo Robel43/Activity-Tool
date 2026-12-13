@@ -1,0 +1,207 @@
+{
+  "Note": "Format examples only. Adapt the content and simulation to the actual Activity title. Timed distractions only when relevant.",
+  "chat": {
+    "Type": "chat",
+    "Title": "Ask for the explanation you need",
+    "Instruction": "Match each reply to its message.",
+    "Targets": [],
+    "Items": [
+      {
+        "Text": "The instructor explains a step quickly.",
+        "Target": "Could you show me that step again?",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "You need the directions at a slower pace.",
+        "Target": "Could you explain it more slowly?",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "You want to follow the steps in order.",
+        "Target": "Could we do one step at a time?",
+        "Order": 0,
+        "Correct": false
+      }
+    ],
+    "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+    "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+    "Layout": "messenger",
+    "Theme": "conversation",
+    "DesignNote": "A phone conversation lets the learner practise useful requests in context.",
+    "Basis": "concept",
+    "StoryScenes": []
+  },
+  "scan": {
+    "Type": "scan",
+    "Title": "Explore the help toolkit",
+    "Instruction": "Explore ways to check unclear instructions.",
+    "Targets": [],
+    "Items": [
+      {
+        "Text": "The instruction",
+        "Target": "Notice which step is unclear.",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Your request",
+        "Target": "Say which explanation would help.",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "The demonstration",
+        "Target": "Watch the step before trying it.",
+        "Order": 0,
+        "Correct": false
+      }
+    ],
+    "CorrectFeedback": "Well done. You used a helpful clarification skill.",
+    "RetryFeedback": "Take your time. Think about asking clearly and listening to the answer.",
+    "Layout": "inspection",
+    "Theme": "work",
+    "DesignNote": "An inspection station makes the learner actively explore the steps behind asking for clarification.",
+    "Basis": "concept",
+    "StoryScenes": []
+  },
+  "focus": {
+    "Type": "focus",
+    "Layout": "desk",
+    "Title": "Keep the job on track",
+    "Instruction": "Order the tasks and turn on focus mode.",
+    "Theme": "work",
+    "DesignNote": "A clipboard and timed practice phone teach managing distractions while completing a practical job.",
+    "Targets": [],
+    "Items": [
+      {
+        "Text": "Gather the papers",
+        "Target": "",
+        "Correct": false,
+        "Order": 1
+      },
+      {
+        "Text": "Sort the papers",
+        "Target": "",
+        "Correct": false,
+        "Order": 2
+      },
+      {
+        "Text": "Put the papers away",
+        "Target": "",
+        "Correct": false,
+        "Order": 3
+      }
+    ],
+    "CorrectFeedback": "Focus mode keeps notifications quiet while you complete the job steps.",
+    "RetryFeedback": "Check the order of the job steps and turn on focus mode.",
+    "DistractionSeconds": 12,
+    "DistractionText": "A new group message is waiting. It can wait until the job is finished.",
+    "Basis": "concept",
+    "StoryScenes": []
+  },
+  "device": {
+    "Type": "device",
+    "Layout": "settings",
+    "Title": "Get the phone ready",
+    "Instruction": "Set up the practice phone.",
+    "Targets": [],
+    "Items": [
+      {
+        "Text": "Turn on Wi-Fi.",
+        "Target": "wifi:on",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Turn off Bluetooth.",
+        "Target": "bluetooth:off",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Set the volume to 40.",
+        "Target": "volume:40",
+        "Order": 0,
+        "Correct": false
+      }
+    ],
+    "CorrectFeedback": "The setup matches the task.",
+    "RetryFeedback": "Check each task and try again.",
+    "Basis": "concept",
+    "StoryScenes": [],
+    "Theme": "device",
+    "DesignNote": "A practical environment for the title; adapt the content to the actual goal."
+  },
+  "pack": {
+    "Type": "pack",
+    "Layout": "packing",
+    "Title": "Pack for the task",
+    "Instruction": "Pack the right number of each item.",
+    "Targets": [],
+    "Items": [
+      {
+        "Text": "Pack 2 clean towels.",
+        "Target": "2",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Pack 3 shirts.",
+        "Target": "3",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Pack 1 water bottle.",
+        "Target": "1",
+        "Order": 0,
+        "Correct": false
+      }
+    ],
+    "CorrectFeedback": "The setup matches the task.",
+    "RetryFeedback": "Check each task and try again.",
+    "Basis": "concept",
+    "StoryScenes": [],
+    "Theme": "home",
+    "DesignNote": "A practical environment for the title; adapt the content to the actual goal."
+  },
+  "schedule": {
+    "Type": "schedule",
+    "Layout": "planner",
+    "Title": "Plan the day",
+    "Instruction": "Put each task at the right time.",
+    "Targets": [
+      "Morning",
+      "Midday",
+      "Evening"
+    ],
+    "Items": [
+      {
+        "Text": "Eat breakfast before leaving.",
+        "Target": "Morning",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Eat lunch at midday.",
+        "Target": "Midday",
+        "Order": 0,
+        "Correct": false
+      },
+      {
+        "Text": "Get ready for bed after dinner.",
+        "Target": "Evening",
+        "Order": 0,
+        "Correct": false
+      }
+    ],
+    "CorrectFeedback": "The setup matches the task.",
+    "RetryFeedback": "Check each task and try again.",
+    "Basis": "concept",
+    "StoryScenes": [],
+    "Theme": "home",
+    "DesignNote": "A practical environment for the title; adapt the content to the actual goal."
+  }
+}
