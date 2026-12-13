@@ -228,7 +228,14 @@ python -m unittest discover -s tests
 node tests/review-search.test.cjs
 ```
 
-Node is needed for JavaScript syntax/search checks. The earlier targeted Web 1.21 checks cover search, review saving, static assets, Rise ZIP recovery, package building and publishing removal: **34 tests passed**. These checks do not establish a fresh Docker installation or live AI-provider execution on every machine. [TESTING.md](docs/TESTING.md) and [UPGRADE-REPORT.md](docs/UPGRADE-REPORT.md) contain historical results for their named releases.
+The development requirements also include Ruff and Black. To format changes:
+
+```powershell
+python -m ruff check --fix --select I .
+python -m black .
+```
+
+Node is needed for JavaScript tests. Web 1.22 passed **181 Python tests and six Node tests** in Linux CI, plus the phone authoring workflow, axe browser self-test, exported story/exercise scans and an isolated Docker restart/key-permission check. Ruff and Black formatted the source; CI checks formatting on future changes. These checks do not establish live AI-provider availability, LMS certification or installation on every machine. [TESTING.md](docs/TESTING.md) and [UPGRADE-REPORT.md](docs/UPGRADE-REPORT.md) contain historical results for their named releases.
 
 ### Source layout
 

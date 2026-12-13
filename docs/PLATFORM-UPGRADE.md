@@ -108,3 +108,12 @@ discovery is cached; existing request folders and history are not deleted.
 Page renderers are separated from the main browser event/state code. CI discovers
 the complete Python suite from the repository root, runs Node tests and an axe
 browser self-test, and checks the Docker health/key-persistence path.
+
+## Verification
+
+[The Linux CI run](https://github.com/Robel43/Activity-Tool/actions/runs/49103641937)
+passed 181 Python tests, six Node tests, an axe self-test, the 390-pixel authoring
+workflow (search, restore, accessibility checks and backup), actual exported HTML
+audits, and a fresh Docker build/restart with synthetic-key persistence and POSIX
+secret-mode assertions. No real activities, credentials or provider calls were
+used. Actual Moodle completion/resume and educator keyboard review remain required.
