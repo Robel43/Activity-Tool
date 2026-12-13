@@ -53,9 +53,7 @@ def pending(data):
                     COMPLETED.add(path)
                     continue
             except (ValueError, OSError, core.UserError):
-                logging.getLogger("activity_studio").exception(
-                    "Request %s has incomplete import metadata", path.name
-                )
+                logging.getLogger('activity_studio').exception('Request %s has incomplete import metadata', path.name)
                 continue
         result.append(path)
     return result

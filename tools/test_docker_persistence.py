@@ -51,7 +51,9 @@ def main():
                 except OSError:
                     pass
                 time.sleep(1)
-            raise RuntimeError("Container did not become healthy")
+            print(docker('logs', '--tail', '80', container))
+            print(docker('inspect', '--format', '{{json .State}}', container))
+            raise RuntimeError("Container did not become healthy at " + base)
 
         ready()
         raw = json.dumps({"text": "synthetic-ci-key-1234"}).encode()
@@ -63,6 +65,10 @@ def main():
         with urllib.request.urlopen(request, timeout=10) as response:
             assert len(json.load(response)["keys"]) == 1
         docker("restart", container)
+        # Docker may allocate a different host port for an ephemeral binding
+        # when a container restarts. The data volume is the invariant here.
+        port = docker('port', container, '8765/tcp').rsplit(':', 1)[-1]
+        base = 'http://127.0.0.1:' + port
         ready()
         with urllib.request.urlopen(base + "/api/state", timeout=15) as response:
             state = json.load(response)
