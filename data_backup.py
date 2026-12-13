@@ -26,7 +26,7 @@ def inventory():
         dirs[:] = [d for d in dirs if d not in SKIP and not (Path(directory) / d).is_symlink()]
         for name in names:
             file = Path(directory) / name
-            if file.is_symlink() or name.startswith('.runner-') or name.endswith(('.tmp', '.part')):
+            if file.is_symlink() or name.startswith(".runner-") or name.endswith((".tmp", ".part")):
                 continue
             stat = file.stat()
             files[file] = (stat.st_size, stat.st_mtime_ns)
@@ -36,12 +36,10 @@ def inventory():
 def create(queue):
     import audio_engine
 
-    if queue.public().get('active'):
-        raise core.UserError('Pause audio generation before backing up.')
+    if queue.public().get("active"):
+        raise core.UserError("Pause audio generation before backing up.")
     with audio_engine.MUTEX, core.LOCK:
-        if any(
-            (j.get("running") for j in audio_engine.JOBS.values())
-        ):
+        if any((j.get("running") for j in audio_engine.JOBS.values())):
             raise core.UserError("Pause audio generation before backing up.")
         claims = list((core.DATA / "requests").glob("*/.runner-claim"))
         if claims:
@@ -53,7 +51,7 @@ def create(queue):
                 )
         folder = core.DATA / "backups"
         if folder.is_symlink():
-            raise core.UserError('Linked backup storage is not supported.')
+            raise core.UserError("Linked backup storage is not supported.")
         folder.mkdir(mode=448, exist_ok=True)
         if os.name != "nt":
             folder.chmod(448)
@@ -89,7 +87,9 @@ def create(queue):
                                 "A file changed during backup. Stop background work and try again."
                             )
                 if inventory() != original_files:
-                    raise core.UserError('Activity data changed during backup. Stop background work and try again.')
+                    raise core.UserError(
+                        "Activity data changed during backup. Stop background work and try again."
+                    )
                 archive.writestr(
                     "RESTORE.txt",
                     "Stop Studio and its runners. Keep a copy of current data. Restore the entire data folder, including .secrets, into your installation. Keep your private .env separately. Models must be downloaded again. This ZIP contains private API keys: store it securely.\n",

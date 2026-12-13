@@ -95,7 +95,11 @@ def make(pid, version, draft=False, level="lower"):
         )
         if worksheet:
             shutil.copy2(worksheet, folder / worksheet.name)
-            links += '<a href="' + quote(worksheet.name) + '" target="_blank" rel="noopener">Worksheet (PDF)</a>'
+            links += (
+                '<a href="'
+                + quote(worksheet.name)
+                + '" target="_blank" rel="noopener">Worksheet (PDF)</a>'
+            )
         (folder / "index.html").write_text(
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
             + html.escape(title)
