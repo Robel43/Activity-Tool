@@ -59,7 +59,7 @@ class ImageAssetTests(unittest.TestCase):
             self.assertTrue(all((folder/component/'assets/images'/name).is_file() for name in data['SceneImages']))
         self.assertIn('Image: scene_1.jpg',(folder/'Level 1/Rise 360 content/Content and answers.txt').read_text(encoding='utf-8'))
         self.assertTrue((folder/'Level 1/Rise 360 content/scene_1.jpg').is_file())
-        self.assertEqual(len(PdfReader(folder/'Lower Level/Worksheet.pdf').pages),2)
+        self.assertEqual(len(PdfReader(folder/'Lower Level'/exporter.worksheet_filename(core.read_json(root/'activity.json')['Title'])).pages),2)
         with zipfile.ZipFile(folder/'Lower Level/Activity.docx') as z:
             media=[n for n in z.namelist() if n.startswith('word/media/')];self.assertTrue(any(n.endswith('.jpg') for n in media))
         imported=core.import_zip((root/'exports'/(result['token']+'.zip')).read_bytes());self.assertTrue(imported['images'][0]['exists'])
