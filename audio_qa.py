@@ -1,5 +1,7 @@
 """Advisory local transcription checks keyed by real audio and expected text."""
 
+import performance_metrics
+
 import hashlib
 import importlib.util
 import json
@@ -143,6 +145,7 @@ def availability():
     return importlib.util.find_spec("faster_whisper") is not None
 
 
+@performance_metrics.timed("audio.transcription", engine="Whisper")
 def transcribe(raw, model_id):
     """Run a cached CPU/int8 model using existing local weights only."""
     import io

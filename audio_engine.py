@@ -1,5 +1,7 @@
 """Resumable Google WAV generation with keys saved in the local data volume."""
 
+import performance_metrics
+
 import base64
 import io
 import json
@@ -233,6 +235,7 @@ class ApiError(Exception):
         self.retry = retry
 
 
+@performance_metrics.timed("audio.synthesis", engine="Gemini")
 def google_request(clip, opts, key):
     part = {"text": clip["Text"]}
     if opts["style"].strip():

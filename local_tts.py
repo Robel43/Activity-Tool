@@ -1,5 +1,7 @@
 """Optional CPU Kokoro synthesis; loading never initiates model downloads."""
 
+import performance_metrics
+
 import importlib.util
 import os
 import re
@@ -45,6 +47,7 @@ def chunks(text):
     return result
 
 
+@performance_metrics.timed("audio.synthesis", engine="Kokoro")
 def kokoro_request(clip, opts, key=None):
     """Synthesize PCM16 mono 24 kHz WAV with the selected local voice."""
     import audio_profiles

@@ -1,5 +1,7 @@
 """A loopback-only personal web app. Start with Python or the supplied Docker Compose."""
 
+import performance_metrics
+
 import argparse
 import io
 import json
@@ -31,6 +33,7 @@ from app_logging import configure
 from http_support import Route, Upload, allowed_host
 
 LOGGER = configure(core.DATA)
+performance_metrics.configure(core.DATA)
 import audio_engine as audio
 import exporter
 import review_engine
@@ -261,7 +264,30 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.dispatch("POST")
 
+    def send_response(self, code, message=None):
+        self._timing_status = code
+        return super().send_response(code, message)
+
+    def send_header(self, keyword, value):
+        if keyword.lower() == "content-length":
+            self._timing_bytes = int(value)
+        return super().send_header(keyword, value)
+
     def dispatch(self, method):
+        self._timing_status = 0
+        self._timing_bytes = 0
+        self._timing_route = "unmatched"
+        with performance_metrics.measure("http.request", method=self.command) as timing:
+            try:
+                return self._dispatch(method)
+            finally:
+                timing.update(
+                    route=self._timing_route,
+                    status=self._timing_status,
+                    response_bytes=0 if self.command == "HEAD" else self._timing_bytes,
+                )
+
+    def _dispatch(self, method):
         if not self.check_host():
             self.close_connection = True
             return self.json({"error": "Open Studio using its configured address."}, 403)
@@ -281,6 +307,7 @@ class Handler(BaseHTTPRequestHandler):
                 match = route.match(method, path)
                 if match is None:
                     continue
+                self._timing_route = route.handler
                 body, raw = ({}, None)
                 if method == "POST":
                     length = int(self.headers.get("Content-Length", "0"))
@@ -324,6 +351,7 @@ class Handler(BaseHTTPRequestHandler):
             file = (web / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
             if not file.is_relative_to(web) or not file.is_file():
                 return self.json({"error": "Page not found."}, 404)
+            self._timing_route = "static"
             return self.file(file)
         except core.UserError as error:
             self.close_connection = method == "POST"

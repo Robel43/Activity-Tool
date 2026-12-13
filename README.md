@@ -270,6 +270,8 @@ tests/                   Isolated regression tests
 data/                    Created at runtime; private, excluded from Git
 ```
 
+Passive request, pipeline and audio timings are documented in [Performance measurement](docs/PERFORMANCE.md). Collect normal-use data before choosing optimizations.
+
 ## Troubleshooting
 
 | Problem | What to check |

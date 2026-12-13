@@ -1,5 +1,7 @@
 """Opt-in, versioned pipeline steps which never grant educator approvals."""
 
+import performance_metrics
+
 import json
 import threading
 import time
@@ -61,6 +63,7 @@ def status(root):
     return {"steps": rows, "history": saved.get("history", [])[-15:]}
 
 
+@performance_metrics.timed("pipeline.record")
 def record(root, step, version, state, detail, result=None):
     """Persist a transition without overwriting other project metadata."""
     import core
@@ -102,6 +105,7 @@ def previous(root, step, version, state):
     )
 
 
+@performance_metrics.timed("pipeline.matching_image_request")
 def matching_image_request(pid, version):
     """Recover a request created before an interrupted ledger write."""
     import core
@@ -127,7 +131,8 @@ def call_step(root, step, version, function):
     import core
 
     try:
-        return function()
+        with performance_metrics.measure("pipeline.operation", step=step):
+            return function()
     except Exception as error:
         detail = (
             str(error)
@@ -138,6 +143,7 @@ def call_step(root, step, version, function):
         return None
 
 
+@performance_metrics.timed("pipeline.process")
 def process(pid, queue, prepare_images=None, make_export=None):
     """Advance eligible steps, leaving all approval and voice-change gates intact."""
     import core
@@ -327,6 +333,7 @@ def process(pid, queue, prepare_images=None, make_export=None):
                 )
 
 
+@performance_metrics.timed("pipeline.tick")
 def tick(queue):
     """Check changed projects serially; disabled automation has no side effects."""
     import audio_profiles
