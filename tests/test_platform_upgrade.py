@@ -44,6 +44,9 @@ class UpgradeTests(unittest.TestCase):
             for value in ("localhost:8765", "127.0.0.1", "[::1]:8765"):
                 self.assertTrue(http_support.allowed_host(value))
             self.assertFalse(http_support.allowed_host("192.168.1.8:8765"))
+        with patch.dict(os.environ, {"ALLOWED_HOSTS": "*"}):
+            self.assertFalse(http_support.allowed_host("*"))
+            self.assertFalse(http_support.allowed_host("untrusted.example"))
         with patch.dict(os.environ, {"ALLOWED_HOSTS": "studio.example.org,192.168.1.8,[fd00::8]"}):
             for value in ("studio.example.org", "192.168.1.8:8765", "[fd00::8]:8765"):
                 self.assertTrue(http_support.allowed_host(value))

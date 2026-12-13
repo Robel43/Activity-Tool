@@ -12,7 +12,7 @@ LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 def hostname(value):
-    if not value or re.search("[\\s/@?#\\\\]", value):
+    if not value or "*" in value or re.search("[\\s/@?#\\\\]", value):
         return None
     try:
         parsed = urllib.parse.urlsplit("//" + value)
