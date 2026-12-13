@@ -45,10 +45,23 @@ def installed_image(docker, root):
     containers = command(docker, root, "compose", "ps", "--all", "--quiet", "studio", capture=True)
     if containers:
         return command(
-            docker, root, "inspect", "--format", "{{.Image}}", containers.splitlines()[0], capture=True
+            docker,
+            root,
+            "inspect",
+            "--format",
+            "{{.Image}}",
+            containers.splitlines()[0],
+            capture=True,
         )
     return command(
-        docker, root, "image", "inspect", "activity-studio-studio:latest", "--format", "{{.Id}}", capture=True
+        docker,
+        root,
+        "image",
+        "inspect",
+        "activity-studio-studio:latest",
+        "--format",
+        "{{.Id}}",
+        capture=True,
     )
 
 
@@ -61,18 +74,31 @@ def local_runtime_check(docker, root, image):
         "print('Existing local AI dependencies verified; no installation needed.')\n"
     )
     command(
-        docker, root, "run", "--rm", "--read-only", "--network", "none",
-        "--entrypoint", "python", image, "-c", script,
+        docker,
+        root,
+        "run",
+        "--rm",
+        "--read-only",
+        "--network",
+        "none",
+        "--entrypoint",
+        "python",
+        image,
+        "-c",
+        script,
     )
 
 
 def overlay(base):
     if not re.fullmatch(r"activity-studio-update-base:[a-zA-Z0-9_.-]+", base):
         raise ValueError("Choose a safe local base-image tag.")
-    health = json.dumps([
-        "python", "-c",
-        "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=3).close()",
-    ])
+    health = json.dumps(
+        [
+            "python",
+            "-c",
+            "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/healthz', timeout=3).close()",
+        ]
+    )
     return (
         f"FROM {base}\n"
         "USER root\n"
@@ -97,8 +123,15 @@ def build_image(docker, root, source_image, stamp):
         dockerfile = Path(temporary) / "Dockerfile"
         dockerfile.write_text(overlay(base), encoding="utf-8")
         command(
-            docker, root, "build", "--pull=false", "--file", str(dockerfile),
-            "--tag", candidate, str(root),
+            docker,
+            root,
+            "build",
+            "--pull=false",
+            "--file",
+            str(dockerfile),
+            "--tag",
+            candidate,
+            str(root),
         )
     return candidate
 
@@ -129,7 +162,9 @@ def update(root, docker, port=8765):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     if not (root / "compose.yaml").is_file() or not (root / "data/projects").is_dir():
-        raise RuntimeError("Run this from your existing Studio installation, keeping its data folder.")
+        raise RuntimeError(
+            "Run this from your existing Studio installation, keeping its data folder."
+        )
     os.environ["ACTIVITY_HOST_DATA"] = str(root / "data")
     command(docker, root, "info", "--format", "{{.ServerVersion}}")
     image = installed_image(docker, root)
@@ -155,7 +190,9 @@ def update(root, docker, port=8765):
     server = (root / "server.py").read_text(encoding="utf-8-sig")
     match = re.search(r"['\"]version['\"]\s*:\s*['\"](Web [0-9.]+)['\"]", server)
     if not match:
-        raise RuntimeError("The installed source has no recognizable version. The old container is kept.")
+        raise RuntimeError(
+            "The installed source has no recognizable version. The old container is kept."
+        )
     switched = False
     try:
         command(docker, root, "image", "tag", candidate, "activity-studio-studio:latest")
@@ -163,10 +200,14 @@ def update(root, docker, port=8765):
         command(docker, root, "compose", "up", "-d", "--no-build", "studio")
         checks.verify(match[1])
         if model_records(root) != models:
-            raise RuntimeError("Model files changed during the update; review background work before continuing.")
+            raise RuntimeError(
+                "Model files changed during the update; review background work before continuing."
+            )
     except Exception:
         if switched:
-            print("Restoring the previous Docker image; data files are not rolled back.", flush=True)
+            print(
+                "Restoring the previous Docker image; data files are not rolled back.", flush=True
+            )
             command(docker, root, "image", "tag", backup, "activity-studio-studio:latest")
             command(docker, root, "compose", "up", "-d", "--no-build", "studio")
         raise

@@ -15,7 +15,13 @@ class CodeUpdateTests(unittest.TestCase):
         self.assertIn("FROM activity-studio-update-base:test", source)
         self.assertIn("/healthz", source)
         self.assertIn("USER studio", source)
-        for forbidden in ("pip install", "apt-get", "download_models", "spacy download", "COPY data"):
+        for forbidden in (
+            "pip install",
+            "apt-get",
+            "download_models",
+            "spacy download",
+            "COPY data",
+        ):
             self.assertNotIn(forbidden, source)
         with self.assertRaises(ValueError):
             updater.overlay("untrusted:tag\nRUN something")
@@ -33,9 +39,19 @@ class CodeUpdateTests(unittest.TestCase):
                     self.assertNotIn("requirements-local-ai", text)
 
             with patch.object(updater, "command", side_effect=command):
-                tag = updater.build_image("docker", root, "sha256:existing-working-image", "fixture")
+                tag = updater.build_image(
+                    "docker", root, "sha256:existing-working-image", "fixture"
+                )
             self.assertEqual(tag, "activity-studio-code-update:fixture")
-            self.assertEqual(calls[0], ("image", "tag", "sha256:existing-working-image", "activity-studio-update-base:fixture"))
+            self.assertEqual(
+                calls[0],
+                (
+                    "image",
+                    "tag",
+                    "sha256:existing-working-image",
+                    "activity-studio-update-base:fixture",
+                ),
+            )
             self.assertIn("--pull=false", calls[1])
 
     def test_failed_build_never_replaces_or_stops_working_container(self):
@@ -46,7 +62,13 @@ class CodeUpdateTests(unittest.TestCase):
             (root / "compose.yaml").write_text("services: {}")
             checks = SimpleNamespace(wait_for_studio=lambda: {"queue": {}}, capture=lambda: None)
             calls = []
-            with patch.object(updater, "command", side_effect=lambda *a, **k: calls.append(a)), patch.object(updater, "installed_image", return_value="sha256:working"), patch.object(updater, "local_runtime_check"), patch.object(updater, "verifier", return_value=checks), patch.object(updater, "build_image", side_effect=RuntimeError("build failed")):
+            with (
+                patch.object(updater, "command", side_effect=lambda *a, **k: calls.append(a)),
+                patch.object(updater, "installed_image", return_value="sha256:working"),
+                patch.object(updater, "local_runtime_check"),
+                patch.object(updater, "verifier", return_value=checks),
+                patch.object(updater, "build_image", side_effect=RuntimeError("build failed")),
+            ):
                 with self.assertRaisesRegex(RuntimeError, "build failed"):
                     updater.update(root, "docker")
             self.assertFalse(any("up" in args or "stop" in args for args in calls))
