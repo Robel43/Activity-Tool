@@ -1,6 +1,6 @@
 # Activity Studio
 
-**Activity Studio Web 1.21** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
+**Activity Studio Web 1.22** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
 
 The learning content is designed for adults who benefit from clear language, short instructions, readable layouts and audio support, including people with intellectual disabilities. Educator review remains essential before sharing an activity.
 
@@ -24,7 +24,18 @@ This repository contains the application source. It does **not** include persona
 | Transfer | Move unfinished activities between installations using project-transfer ZIPs. |
 | Export | Story/exercise HTML, narration assets, worksheets and the formats offered on Finish. |
 
-**New in 1.21:** automatic Rise 360 publishing has been removed, including its page, upload endpoints and browser-worker startup. **Rise Web/SCORM ZIP import remains supported.** Adding exported content to Rise is a manual step.
+**Earlier in 1.21:** automatic Rise 360 publishing has been removed, including its page, upload endpoints and browser-worker startup. **Rise Web/SCORM ZIP import remains supported.** Adding exported content to Rise is a manual step.
+
+## Platform improvements in 1.22
+
+- Rotating private traceback logs and a lightweight `/healthz` endpoint.
+- Explicit `ALLOWED_HOSTS` and `STUDIO_BIND` for protected LAN/VPN/proxy access.
+- Finish-page readability warnings, local axe browser audits and direct SCORM 1.2/2004 export.
+- Activity content/image version history with revision-checked restore.
+- A private Settings backup ZIP, with confirmation that saved API keys are included.
+- Disk-backed large uploads, cached request summaries, separated storage/request/editor code, CI and the [MIT licence](LICENSE).
+
+See [platform configuration and limits](docs/PLATFORM-UPGRADE.md), including LMS resume behavior and required manual accessibility checks. Use SCORM 1.2 for standard Moodle installations.
 
 ## Requirements
 
@@ -194,7 +205,7 @@ When upgrading from a custom Rise-enabled installation, stop its old publisher a
 
 ## Hosting and phone access
 
-Default Compose binds to `127.0.0.1`. The app is intended for a single trusted author and **does not include public multi-user authentication or authorization**.
+Default Compose binds to `127.0.0.1`. To use protected LAN/VPN access, set exact `ALLOWED_HOSTS` and the appropriate `STUDIO_BIND` interface in `.env`; see [configuration](docs/PLATFORM-UPGRADE.md). The app is intended for a single trusted author and **does not include public multi-user authentication or authorization**.
 
 For phone/remote access, use an authenticated access layer with HTTPS, or a private network/VPN with appropriate host binding. Protect the runner and persistent storage and configure backups. Do not expose port 8765 directly to the public internet. GitHub hosts the source, not the running Python app or runner.
 
@@ -217,13 +228,16 @@ python -m unittest discover -s tests
 node tests/review-search.test.cjs
 ```
 
-Node is needed for JavaScript syntax/search checks. The targeted Web 1.21 checks cover search, review saving, static assets, Rise ZIP recovery, package building and publishing removal: **34 tests passed**. These checks do not establish a fresh Docker installation or live AI-provider execution on every machine. [TESTING.md](TESTING.md) and [UPGRADE-REPORT.md](UPGRADE-REPORT.md) contain historical results for their named releases.
+Node is needed for JavaScript syntax/search checks. The earlier targeted Web 1.21 checks cover search, review saving, static assets, Rise ZIP recovery, package building and publishing removal: **34 tests passed**. These checks do not establish a fresh Docker installation or live AI-provider execution on every machine. [TESTING.md](docs/TESTING.md) and [UPGRADE-REPORT.md](docs/UPGRADE-REPORT.md) contain historical results for their named releases.
 
 ### Source layout
 
 ```text
 server.py                HTTP routes and application startup
-core.py                  Storage, validation and shared operations
+core.py                  Public compatibility facade
+core_storage.py          Storage and archive imports
+core_validation.py       Parsing and content validation
+core_requests.py         Generation requests and result import
 web/                     Authoring UI and browser navigation
 templates/               Learner HTML and exercise runtime
 companion/               Generation/correction instructions and validators
@@ -253,3 +267,7 @@ data/                    Created at runtime; private, excluded from Git
 | Missing Rise-import assets | Review recovery notes, supply missing files and run checks before export. |
 
 Bug reports should include the app version, operating system, affected screen, reproduction steps and sanitized errors/screenshots. Exclude credentials, account information and private learner content.
+
+## Licence
+
+Application source is available under the [MIT licence](LICENSE). Third-party dependencies and downloaded AI models retain their own licences. The locally installed axe-core assets include their MPL-2.0 licence.

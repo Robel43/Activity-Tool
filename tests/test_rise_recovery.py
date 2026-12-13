@@ -12,7 +12,7 @@ import urllib.request
 import urllib.error
 import zipfile
 from http.server import ThreadingHTTPServer
-from test_studio import core, audio, fixture_image, wav
+from tests.test_studio import core, audio, fixture_image, wav
 import batch_updates as batch
 import rise_recovery as rise
 

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from PIL import Image
-from test_studio import core
+from tests.test_studio import core
 import batch_updates as batch
 
 

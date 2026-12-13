@@ -2,7 +2,7 @@ import copy
 import json
 import re
 import unittest
-from test_studio import core,project
+from tests.test_studio import core,project
 
 
 class PronounTests(unittest.TestCase):

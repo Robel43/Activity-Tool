@@ -53,7 +53,7 @@ try {
         Write-Host 'Loading the included runtime (no AI dependency downloads)...'
         & $dockerExe load --input (Join-Path $packageRoot 'runtime/activity-studio-image.tar')
         if ($LASTEXITCODE -ne 0) { throw 'Docker could not load the included runtime. Check disk space and rerun SETUP.cmd.' }
-        & $dockerExe image tag activity-studio-portable:1.21 activity-studio-studio:latest
+        & $dockerExe image tag activity-studio-portable:1.22 activity-studio-studio:latest
         if ($LASTEXITCODE -ne 0) { throw 'Docker could not prepare the installed runtime.' }
     }
     $env:ACTIVITY_HOST_DATA = Join-Path $studioRoot 'data'
@@ -77,7 +77,7 @@ try {
     }
     & $pythonExe tools/cli_autostart.py
     if ($LASTEXITCODE -ne 0) { throw 'Complete ChatGPT sign-in when prompted, then rerun SETUP.cmd.' }
-    @{version='1.21';installed=(Get-Date).ToString('o')} | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
+    @{version='1.22';installed=(Get-Date).ToString('o')} | ConvertTo-Json | Set-Content -LiteralPath $marker -Encoding UTF8
     Start-Process 'http://127.0.0.1:8765'
     Write-Host 'Ready. Use START.cmd next time. Your projects and keys stay in app/data.'
     exit 0

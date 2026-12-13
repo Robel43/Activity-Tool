@@ -6,7 +6,7 @@ import sys
 import unittest
 import zipfile
 from xml.etree import ElementTree as ET
-from test_studio import core, exporter, project, ready_project
+from tests.test_studio import core, exporter, project, ready_project
 from companion.video_format import video_errors, video_opening, without_video
 
 

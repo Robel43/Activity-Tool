@@ -9,7 +9,7 @@ from unittest.mock import patch
 import urllib.error
 import urllib.request
 import zipfile
-from test_studio import core,project,fixture_image,wav,server
+from tests.test_studio import core,project,fixture_image,wav,server
 import project_transfer as transfer
 import audio_profiles
 

@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 import zipfile
-from test_studio import core, audio, project, wav, fixture_image
+from tests.test_studio import core, audio, project, wav, fixture_image
 import batch_updates as batch
 from audio_queue import AudioQueue
 import exporter

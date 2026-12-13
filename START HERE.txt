@@ -1,4 +1,4 @@
-ACTIVITY STUDIO WEB 1.21
+ACTIVITY STUDIO WEB 1.22
 
 Read README.md for complete installation and usage instructions.
 

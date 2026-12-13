@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 import urllib.request
 import urllib.error
-from test_studio import core,audio,server,project,wav
+from tests.test_studio import core,audio,server,project,wav
 
 A='fake-audio-key-alpha-A001'
 B='fake-audio-key-beta-B002'

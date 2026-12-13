@@ -5,7 +5,7 @@ import subprocess
 import sys
 import unittest
 from PIL import Image
-from test_studio import core,project,fixture_image
+from tests.test_studio import core,project,fixture_image
 import review_engine as reviews
 
 

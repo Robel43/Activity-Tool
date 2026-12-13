@@ -72,7 +72,7 @@ class StudioTests(unittest.TestCase):
         p=new['project'];p['Scenes'][0]['ImagePrompt']+=' Change the scene.';new=core.save_project(pid,p,new['revision']);self.assertFalse(new['images'][0]['current']);self.assertFalse(new['images'][0]['approved'])
     def test_import_and_export_assets_and_templates(self):
         pid=ready_project();s=core.snapshot(pid);r=exporter.make_export(pid);root=core.project_dir(pid);folder=root/'exports'/r['token']
-        pdf=PdfReader(folder/'Lower Level/Worksheet.pdf');self.assertEqual(len(pdf.pages),2);self.assertEqual(list(pdf.pages[0].mediabox),[0,0,713,1102])
+        pdf=PdfReader(folder/'Lower Level'/exporter.worksheet_filename(s['project']['Title']));self.assertEqual(len(pdf.pages),2);self.assertEqual(list(pdf.pages[0].mediabox),[0,0,713,1102])
         page=(folder/'Lower Level/index.html').read_text(encoding='utf-8');source=(core.BASE/'templates/StoryPlayer.html').read_text(encoding='utf-8');self.assertEqual(page.split('<style>')[1].split('</style>')[0],source.split('<style>')[1].split('</style>')[0])
         for mode in ['Lower Level','Interactive exercise']:
             self.assertEqual(len(list((folder/mode/'assets/images').glob('*.png'))),5)
@@ -103,7 +103,7 @@ class StudioTests(unittest.TestCase):
             (root/'images/scene_1.png').write_bytes(b'Image replaced during export')
             return original_word(p,assets,path,lower)
         with patch.object(exporter,'word',side_effect=concurrent_change):result=exporter.make_export(pid)
-        self.assertTrue((root/'exports'/result['token']/'Lower Level/Worksheet.pdf').is_file())
+        self.assertTrue((root/'exports'/result['token']/'Lower Level'/exporter.worksheet_filename(core.read_json(root/'activity.json')['Title'])).is_file())
     def test_companion_handoff_binding_and_images_only(self):
         p=project();r=core.prepare_request({'Title':p['Title'],'Category':p['Category'],'Scenes':5,'Levels':p['Levels']});rid=r['id'];root=core.DATA/'requests'/rid
         plan=r['brief']['CharacterPlan'];p=core.request_example(r['brief'])

@@ -2,7 +2,7 @@
 import unittest
 from urllib.parse import unquote
 import zipfile
-from test_studio import core, exporter, ready_project
+from tests.test_studio import core, exporter, ready_project
 
 
 class ExportNameTests(unittest.TestCase):

@@ -9,7 +9,7 @@ import unittest
 import uuid
 from unittest.mock import patch
 import urllib.request
-from test_studio import core, project, server
+from tests.test_studio import core, project, server
 import title_generator as titles
 from tools.validate_titles import finish,validate
 from tools.codex_runner import Runner

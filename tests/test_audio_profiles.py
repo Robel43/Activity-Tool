@@ -6,7 +6,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
-from test_studio import core, audio, project, wav
+from tests.test_studio import core, audio, project, wav
 import audio_profiles as profiles
 
 

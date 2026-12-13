@@ -1,6 +1,6 @@
 import copy
 import unittest
-from test_studio import core,project
+from tests.test_studio import core,project
 from companion.exercise_format import variation_errors,simple_errors
 import exercise_design
 

@@ -80,15 +80,15 @@ def build(destination,docker):
     runtime=destination/'runtime/activity-studio-image.tar';runtime.parent.mkdir(exist_ok=True)
     print('Saving the complete AI runtime. This may take several minutes...',flush=True)
     subprocess.run([docker,'run','--rm','--network','none','--entrypoint','python','activity-studio-studio:latest','-c',
-        "from pathlib import Path; assert Path('/app/project_transfer.py').is_file(); assert 'Web 1.21' in Path('/app/server.py').read_text()"],check=True)
-    subprocess.run([docker,'image','tag','activity-studio-studio:latest','activity-studio-portable:1.21'],check=True)
-    subprocess.run([docker,'save','--output',str(runtime),'activity-studio-portable:1.21'],check=True)
+        "from pathlib import Path; assert Path('/app/project_transfer.py').is_file(); assert 'Web 1.22' in Path('/app/server.py').read_text()"],check=True)
+    subprocess.run([docker,'image','tag','activity-studio-studio:latest','activity-studio-portable:1.22'],check=True)
+    subprocess.run([docker,'save','--output',str(runtime),'activity-studio-portable:1.22'],check=True)
     record_file(runtime,destination,files)
     wrappers={'SETUP.cmd':'','START.cmd':' -StartOnly'}
     for name,flag in wrappers.items():
         (destination/name).write_bytes(('@echo off\r\ncd /d "%~dp0"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0app\\tools\\setup_second_pc.ps1"'+flag+'\r\nif errorlevel 1 pause\r\n').encode())
     (destination/'READ ME.txt').write_text('ACTIVITY STUDIO - SECOND PC\n\n1. Copy this entire folder to a permanent folder on the other Windows PC.\n2. Double-click SETUP.cmd. Follow Windows prerequisite and ChatGPT sign-in prompts.\n3. Use START.cmd afterwards.\n\nAll app features, the local AI runtime and installed models are included. No model downloads or Python package rebuilds are needed. Docker Desktop, host Python and the official Codex CLI are installed if missing; their first installation needs internet and may need a restart. Run SETUP.cmd again after restarting.\n\nUse Transfer activities to download .studio.zip files on one PC and import them on the other. Unfinished projects are supported. Running jobs and account credentials do not move. Settings and keys saved on each PC stay in app/data. Keep that folder.\n',encoding='utf-8')
-    (destination/'package-manifest.json').write_text(json.dumps({'Version':'1.21','files':files,'modelFiles':model_count},indent=2),encoding='utf-8')
+    (destination/'package-manifest.json').write_text(json.dumps({'Version':'1.22','files':files,'modelFiles':model_count},indent=2),encoding='utf-8')
     result={'folder':str(destination),'files':len(files),'modelFiles':model_count,'bytes':sum(f['size'] for f in files.values())}
     report=ROOT/'data/local-ai-setup/second-pc-package.json';report.parent.mkdir(parents=True,exist_ok=True)
     report.write_text(json.dumps(result,indent=2),encoding='utf-8')

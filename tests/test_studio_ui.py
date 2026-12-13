@@ -5,7 +5,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
-from test_studio import core, project, fixture_image
+from tests.test_studio import core, project, fixture_image
 import runner_status
 import studio_status
 

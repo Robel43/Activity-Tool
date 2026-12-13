@@ -7,7 +7,7 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
-from test_studio import fresh_design, core,project,ready_project
+from tests.test_studio import fresh_design, core,project,ready_project
 
 
 class WorkspaceTests(unittest.TestCase):

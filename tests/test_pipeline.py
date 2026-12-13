@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from test_studio import core, project, ready_project, fixture_image
+from tests.test_studio import core, project, ready_project, fixture_image
 import pipeline
 import automation_exports
 

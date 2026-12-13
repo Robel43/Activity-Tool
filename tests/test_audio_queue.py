@@ -4,7 +4,7 @@ import time
 import unittest
 import uuid
 from pathlib import Path
-from test_studio import core,audio,wav,TEMP
+from tests.test_studio import core,audio,wav,TEMP
 from audio_queue import AudioQueue
 
 

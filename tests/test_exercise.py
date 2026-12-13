@@ -3,7 +3,7 @@ import json
 import subprocess
 import sys
 import unittest
-from test_studio import fresh_design, core, exporter, project, ready_project
+from tests.test_studio import fresh_design, core, exporter, project, ready_project
 from companion.exercise_format import simple_errors, without_exercise
 
 

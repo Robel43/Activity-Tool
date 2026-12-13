@@ -4,7 +4,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
-from test_studio import core, project, wav
+from tests.test_studio import core, project, wav
 import audio_qa as qa
 
 

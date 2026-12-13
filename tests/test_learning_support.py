@@ -1,7 +1,7 @@
 import copy
 import json
 import unittest
-from test_studio import core, exporter, project, ready_project
+from tests.test_studio import core, exporter, project, ready_project
 from companion.exercise_format import simple_errors
 from game_rules import exercise_data, story_feedback
 

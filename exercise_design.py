@@ -2,37 +2,31 @@
 import hashlib
 import random
 
-
-def plan(core,brief):
+def plan(core, brief):
     from game_rules import LAYOUTS
-    recent=[]
+    recent = []
     for row in core.list_projects()[:8]:
         try:
-            p=core.read_json(core.project_dir(row['id'])/'activity.json')
-            if p.get('Kind')=='audio':continue
-            recent.append([{'Type':s['Type'],'Layout':s.get('Layout','')} for s in p['Stages']])
-        except (OSError,ValueError,KeyError):continue
-    category=brief.get('Category','')
-    pools={
-        'Technology Skills':['device','scan','chat','schedule','sequence','match','sort','build'],
-        'Financial Literacy':['budget','pack','schedule','sequence','sort','chat','scan','match'],
-        'Health & Safety':['scan','sequence','chat','build','sort','route','schedule','match'],
-        'Communication Skills':['chat','build','match','schedule','scan','sequence','sort'],
-        'Career Awareness':['schedule','pack','chat','sequence','scan','sort','match','build'],
-        'Community & Social Skills':['chat','route','schedule','build','scan','sequence','match','sort'],
-    }
-    pool=pools.get(category,['pack','schedule','scan','chat','sequence','sort','match','build','route'])
-    seed=int(hashlib.sha256((brief.get('Title','')+str(recent)).encode()).hexdigest()[:16],16)
-    rng=random.Random(seed)
-    usage={kind:sum(s['Type']==kind for design in recent[:5] for s in design) for kind in pool}
-    ranked=sorted(pool,key=lambda kind:(usage[kind],rng.random()))
-    chosen=ranked[:6]
-    simulations={'chat','scan','focus','device','pack','schedule'}
-    if not simulations.intersection(chosen):chosen[-1]=next(k for k in pool if k in simulations)
-    suggestions=[]
+            p = core.read_json(core.project_dir(row['id']) / 'activity.json')
+            if p.get('Kind') == 'audio':
+                continue
+            recent.append([{'Type': s['Type'], 'Layout': s.get('Layout', '')} for s in p['Stages']])
+        except (OSError, ValueError, KeyError):
+            continue
+    category = brief.get('Category', '')
+    pools = {'Technology Skills': ['device', 'scan', 'chat', 'schedule', 'sequence', 'match', 'sort', 'build'], 'Financial Literacy': ['budget', 'pack', 'schedule', 'sequence', 'sort', 'chat', 'scan', 'match'], 'Health & Safety': ['scan', 'sequence', 'chat', 'build', 'sort', 'route', 'schedule', 'match'], 'Communication Skills': ['chat', 'build', 'match', 'schedule', 'scan', 'sequence', 'sort'], 'Career Awareness': ['schedule', 'pack', 'chat', 'sequence', 'scan', 'sort', 'match', 'build'], 'Community & Social Skills': ['chat', 'route', 'schedule', 'build', 'scan', 'sequence', 'match', 'sort']}
+    pool = pools.get(category, ['pack', 'schedule', 'scan', 'chat', 'sequence', 'sort', 'match', 'build', 'route'])
+    seed = int(hashlib.sha256((brief.get('Title', '') + str(recent)).encode()).hexdigest()[:16], 16)
+    rng = random.Random(seed)
+    usage = {kind: sum((s['Type'] == kind for design in recent[:5] for s in design)) for kind in pool}
+    ranked = sorted(pool, key=lambda kind: (usage[kind], rng.random()))
+    chosen = ranked[:6]
+    simulations = {'chat', 'scan', 'focus', 'device', 'pack', 'schedule'}
+    if not simulations.intersection(chosen):
+        chosen[-1] = next((k for k in pool if k in simulations))
+    suggestions = []
     for kind in chosen:
-        counts={layout:sum(s['Layout']==layout for design in recent[:5] for s in design) for layout in LAYOUTS[kind]}
-        layout=min(LAYOUTS[kind],key=lambda value:(counts[value],rng.random()))
-        suggestions.append({'Type':kind,'Layout':layout})
-    return {'Suggestions':suggestions,'RecentDesigns':recent[:5],
-        'Guidance':'Choose interactions for this title and learning goal. Use the suggestions when suitable; adapt when needed. Do not repeat a recent complete combination, even in a different order. Use actual game environments, not only different colours. Timed distractions only for attention goals. Keep six stages, short instructions, WAV audio and Level 0 limits.'}
+        counts = {layout: sum((s['Layout'] == layout for design in recent[:5] for s in design)) for layout in LAYOUTS[kind]}
+        layout = min(LAYOUTS[kind], key=lambda value: (counts[value], rng.random()))
+        suggestions.append({'Type': kind, 'Layout': layout})
+    return {'Suggestions': suggestions, 'RecentDesigns': recent[:5], 'Guidance': 'Choose interactions for this title and learning goal. Use the suggestions when suitable; adapt when needed. Do not repeat a recent complete combination, even in a different order. Use actual game environments, not only different colours. Timed distractions only for attention goals. Keep six stages, short instructions, WAV audio and Level 0 limits.'}

@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 from PIL import Image
 from pypdf import PdfReader
-from test_studio import core,exporter,project,ready_project,server
+from tests.test_studio import core,exporter,project,ready_project,server
 import image_assets
 
 

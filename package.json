@@ -1,0 +1,13 @@
+{
+  "name": "activity-studio-dev",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "test:a11y": "node tools/check_export_a11y.cjs --self-test",
+    "vendor:axe": "node tools/vendor_axe.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright": "1.51.1"
+  }
+}

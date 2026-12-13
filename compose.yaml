@@ -7,10 +7,11 @@ services:
         INSTALL_LOCAL_AI: ${INSTALL_LOCAL_AI:-0}
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${STUDIO_PORT:-8765}:8765"
+      - "${STUDIO_BIND:-127.0.0.1}:${STUDIO_PORT:-8765}:8765"
     environment:
       ACTIVITY_DATA: /data
       ACTIVITY_HOST_DATA: ${ACTIVITY_HOST_DATA:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
     volumes:
       - ./data:/data
     read_only: true
