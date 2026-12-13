@@ -1,5 +1,9 @@
 """Recovery reuses an immutable runtime and never runs the full AI Dockerfile."""
 
+import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +14,34 @@ from tools import code_only_update as updater
 
 
 class CodeUpdateTests(unittest.TestCase):
+    def test_model_records_use_docker_when_windows_model_paths_are_inaccessible(self):
+        records = {"blobs/model": ["file", 123, 456], "snapshots/model": ["link", "../blobs/model"]}
+        with (
+            patch.object(Path, "rglob", side_effect=OSError(1920, "Linux cache unavailable")),
+            patch.object(
+                updater,
+                "command",
+                side_effect=["container-id", json.dumps(records)],
+            ) as call,
+        ):
+            self.assertEqual(updater.model_records("docker", Path("installation")), records)
+        self.assertEqual(call.call_args_list[1].args[2:5], ("exec", "container-id", "python"))
+
+    @unittest.skipIf(os.name == "nt", "Linux cache-link behavior is exercised in Docker CI")
+    def test_model_scan_preserves_files_and_records_dangling_links(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "blob").write_bytes(b"model")
+            (root / "link").symlink_to("blob")
+            (root / "missing").symlink_to("absent")
+            script = updater.MODEL_SCAN.replace("Path('/data/models')", f"Path({str(root)!r})")
+            first = json.loads(subprocess.check_output([sys.executable, "-c", script], text=True))
+            second = json.loads(subprocess.check_output([sys.executable, "-c", script], text=True))
+            self.assertEqual(first, second)
+            self.assertEqual(first["blob"][0:2], ["file", 5])
+            self.assertEqual(first["link"], ["link", "blob"])
+            self.assertEqual(first["missing"], ["link", "absent"])
+
     def test_overlay_has_no_ai_install_or_model_download(self):
         source = updater.overlay("activity-studio-update-base:test")
         self.assertIn("FROM activity-studio-update-base:test", source)
@@ -67,6 +99,7 @@ class CodeUpdateTests(unittest.TestCase):
                 patch.object(updater, "installed_image", return_value="sha256:working"),
                 patch.object(updater, "local_runtime_check"),
                 patch.object(updater, "verifier", return_value=checks),
+                patch.object(updater, "model_records", return_value={}),
                 patch.object(updater, "build_image", side_effect=RuntimeError("build failed")),
             ):
                 with self.assertRaisesRegex(RuntimeError, "build failed"):

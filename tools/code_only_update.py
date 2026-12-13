@@ -136,12 +136,49 @@ def build_image(docker, root, source_image, stamp):
     return candidate
 
 
-def model_records(root):
-    return {
-        file.relative_to(root).as_posix(): (file.stat().st_size, file.stat().st_mtime_ns)
-        for file in (root / "data/models").rglob("*")
-        if file.is_file() and not file.is_symlink()
-    }
+MODEL_SCAN = """
+import json
+import os
+import stat
+from pathlib import Path
+
+root = Path('/data/models')
+records = {}
+for directory, folders, files in os.walk(root, followlinks=False):
+    for name in folders + files:
+        path = Path(directory) / name
+        info = path.lstat()
+        key = path.relative_to(root).as_posix()
+        if stat.S_ISLNK(info.st_mode):
+            records[key] = ['link', os.readlink(path)]
+        elif stat.S_ISREG(info.st_mode):
+            records[key] = ['file', info.st_size, info.st_mtime_ns]
+print(json.dumps(records, sort_keys=True))
+"""
+
+
+def model_records(docker, root):
+    # Hugging Face caches can contain Linux links/reparse files that Windows
+    # cannot stat (WinError 1920). Inspect the mounted cache in its native view.
+    container = command(docker, root, "compose", "ps", "--quiet", "studio", capture=True)
+    if not container:
+        raise RuntimeError("Start the existing Studio container before checking its models.")
+    records = json.loads(
+        command(
+            docker,
+            root,
+            "exec",
+            container.splitlines()[0],
+            "python",
+            "-c",
+            MODEL_SCAN,
+            capture=True,
+        )
+    )
+    if not isinstance(records, dict):
+        raise RuntimeError("Docker returned an invalid model-cache record.")
+    print(f"Recorded {len(records)} model-cache entries through Docker.", flush=True)
+    return records
 
 
 def verifier(root, port):
@@ -182,7 +219,7 @@ def update(root, docker, port=8765):
     ):
         raise RuntimeError("Let the current Codex request finish before updating.")
     checks.capture()
-    models = model_records(root)
+    models = model_records(docker, root)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     backup = "activity-studio-before-code-update:" + stamp
     command(docker, root, "image", "tag", image, backup)
@@ -199,7 +236,7 @@ def update(root, docker, port=8765):
         switched = True
         command(docker, root, "compose", "up", "-d", "--no-build", "studio")
         checks.verify(match[1])
-        if model_records(root) != models:
+        if model_records(docker, root) != models:
             raise RuntimeError(
                 "Model files changed during the update; review background work before continuing."
             )

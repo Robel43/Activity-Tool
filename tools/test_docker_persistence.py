@@ -87,7 +87,18 @@ def main():
             time.sleep(2)
         else:
             raise RuntimeError("Docker HEALTHCHECK did not become healthy")
-        from code_only_update import build_image
+        from code_only_update import MODEL_SCAN, build_image
+
+        docker(
+            "exec",
+            container,
+            "python",
+            "-c",
+            "from pathlib import Path; p=Path('/data/models/update-fixture'); "
+            "p.mkdir(parents=True); (p/'blob').write_bytes(b'model'); "
+            "(p/'snapshot').symlink_to('blob'); (p/'missing').symlink_to('absent')",
+        )
+        model_before = json.loads(docker("exec", container, "python", "-c", MODEL_SCAN))
 
         candidate = build_image("docker", ROOT, image, token)
         dependency_check = "import importlib.metadata as m; print(m.version('Pillow'))"
@@ -136,6 +147,10 @@ def main():
         ready()
         with urllib.request.urlopen(base + "/api/state", timeout=15) as response:
             assert json.load(response)["keys"][0]["suffix"] == "1234"
+        model_after = json.loads(docker("exec", container, "python", "-c", MODEL_SCAN))
+        assert model_before == model_after, "The model cache changed during the code-only update"
+        assert model_after["update-fixture/missing"] == ["link", "absent"]
+        print("Docker-native model checks preserved regular files and Linux cache links.")
         print(
             "Code-only overlay preserved the installed dependency and saved key without an AI rebuild."
         )

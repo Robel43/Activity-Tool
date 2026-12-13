@@ -197,6 +197,8 @@ existing container's exact image as its runtime base, verifies local AI dependen
 checks preservation before/after, and replaces application code only. It does not
 install AI packages or download models. If a code build fails, the working container
 is kept; failed post-update verification restores the previous image.
+Model-cache checks run inside Docker, avoiding Windows errors when the cache
+contains Linux links or reparse files.
 
 For a Git checkout, update the source first with `git pull --ff-only`, then run
 `Update Studio.cmd`. The helper is for an already running local-AI installation;
