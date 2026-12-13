@@ -1,7 +1,5 @@
 """A loopback-only personal web app. Start with Python or the supplied Docker Compose."""
 
-import performance_metrics
-
 import argparse
 import io
 import json
@@ -22,6 +20,7 @@ import core
 import data_backup
 import learning_checks
 import local_tts
+import performance_metrics
 import pipeline
 import project_transfer
 import request_catalog

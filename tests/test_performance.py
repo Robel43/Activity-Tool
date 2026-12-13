@@ -107,6 +107,7 @@ class TimingTests(unittest.TestCase):
         import pipeline
 
         with patch.object(pipeline, "record") as record:
+
             def fail():
                 raise core.UserError("private detail")
 

@@ -1,7 +1,5 @@
 """Advisory local transcription checks keyed by real audio and expected text."""
 
-import performance_metrics
-
 import hashlib
 import importlib.util
 import json
@@ -11,6 +9,8 @@ import time
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+
+import performance_metrics
 
 JOBS = {}
 _LOCK = threading.RLock()

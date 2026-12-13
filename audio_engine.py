@@ -1,7 +1,5 @@
 """Resumable Google WAV generation with keys saved in the local data volume."""
 
-import performance_metrics
-
 import base64
 import io
 import json
@@ -16,6 +14,7 @@ import wave
 from email.utils import parsedate_to_datetime
 
 import core
+import performance_metrics
 from core import (
     LOCK,
     UserError,

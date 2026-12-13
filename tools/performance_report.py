@@ -26,22 +26,29 @@ def summarize(folder, days=7):
                     if not math.isfinite(elapsed) or elapsed < 0:
                         raise ValueError("Invalid timing")
                     key = tuple(str(row.get(k, "")) for k in ("event", "route", "engine", "step"))
-                    groups[key].append((elapsed, row.get("response_bytes", 0), row.get("status", 0)))
+                    groups[key].append(
+                        (elapsed, row.get("response_bytes", 0), row.get("status", 0))
+                    )
                 except (ValueError, TypeError, KeyError, AttributeError):
                     invalid += 1
     rows = []
     for key, samples in sorted(groups.items()):
         values = sorted(s[0] for s in samples)
-        rows.append({
-            "event": key[0], "route": key[1], "engine": key[2], "step": key[3],
-            "count": len(values),
-            "p50_ms": values[math.ceil(len(values) * .5) - 1],
-            "p95_ms": values[math.ceil(len(values) * .95) - 1],
-            "max_ms": values[-1],
-            "over_one_second": sum(v > 1000 for v in values),
-            "declared_response_bytes": sum(s[1] for s in samples),
-            "http_errors": sum(s[2] >= 400 for s in samples),
-        })
+        rows.append(
+            {
+                "event": key[0],
+                "route": key[1],
+                "engine": key[2],
+                "step": key[3],
+                "count": len(values),
+                "p50_ms": values[math.ceil(len(values) * 0.5) - 1],
+                "p95_ms": values[math.ceil(len(values) * 0.95) - 1],
+                "max_ms": values[-1],
+                "over_one_second": sum(v > 1000 for v in values),
+                "declared_response_bytes": sum(s[1] for s in samples),
+                "http_errors": sum(s[2] >= 400 for s in samples),
+            }
+        )
     return {"days": days, "invalid_lines": invalid, "groups": rows}
 
 

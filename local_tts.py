@@ -1,12 +1,12 @@
 """Optional CPU Kokoro synthesis; loading never initiates model downloads."""
 
-import performance_metrics
-
 import importlib.util
 import os
 import re
 import threading
 from pathlib import Path
+
+import performance_metrics
 
 _LOCK = threading.RLock()
 _PIPELINES = {}

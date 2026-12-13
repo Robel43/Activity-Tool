@@ -1,10 +1,10 @@
 """Opt-in, versioned pipeline steps which never grant educator approvals."""
 
-import performance_metrics
-
 import json
 import threading
 import time
+
+import performance_metrics
 
 _MUTEX = threading.Lock()
 _SEEN = {}
