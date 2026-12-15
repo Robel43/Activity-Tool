@@ -23,6 +23,7 @@ jobs:
       - run: node --test tests/*.test.cjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:a11y
+      - run: node tools/test_learning_worlds.cjs
       - run: node tools/test_authoring_browser.cjs
       - run: python tools/create_a11y_fixture.py --output "$RUNNER_TEMP/activity-a11y"
       - run: node tools/check_export_a11y.cjs "$RUNNER_TEMP/activity-a11y/story/index.html" > "$RUNNER_TEMP/story-a11y.json"

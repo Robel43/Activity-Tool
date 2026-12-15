@@ -37,6 +37,7 @@ function progress(record) {
   const stage = Math.max(0, Math.min(5, Number(record.stage) || 0));
   const frontier = Math.max(stage, Math.min(5, Number(record.frontier) || 0));
   const bookmark = {earned, skipped, stage, frontier};
+  if (Array.isArray(record.rewards)) bookmark.rewards = [...new Set(record.rewards.filter(key => typeof key === "string" && /^stage:[0-5](?::(?:node:[0-5]|page:[0-7]:(?:save|find)))?$/.test(key)))].slice(0,96);
   window.ActivityStudioResume = bookmark;
   const score = Math.round(earned.length / 6 * 100);
   completed ||= earned.length === 6;

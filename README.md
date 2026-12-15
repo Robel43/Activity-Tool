@@ -222,6 +222,12 @@ For phone/remote access, use an authenticated access layer with HTTPS, or a priv
 
 A server needs Docker, persistent storage and a supported host environment for the signed-in runner. Local audio also needs optional dependencies/models and sufficient CPU/memory. Windows launchers are not Linux service installers; server access control and process supervision require deployment configuration.
 
+## Stories, practical exercises and approval-based reviews
+
+Web 1.23 teaches the meaning, importance and practical use of a concept at both levels. New practical exercise types include a bookmark playground, savings pots and short branching scenarios with realistic character reactions, recorded choice audio and animated rewards. Review & updates sends corrections directly to the Codex CLI and retrieves a separate proposal for preview and explicit approval. [Workflow and compatibility details](docs/LEARNING-AND-REVIEW.md).
+
+Existing activities are retained. Use Review & updates to improve their content, then generate changed audio and export again.
+
 ## Development and testing
 
 Python 3.12 is the target. The server uses Python's standard-library HTTP server; the frontend uses vanilla JavaScript/CSS without a build step. Pillow, ReportLab and python-docx support assets/document exports; optional AI dependencies are separate.

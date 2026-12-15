@@ -76,6 +76,11 @@ def player(p, mode, root=None, lower=None, image_files=None):
     data["CharacterDescription"] = ""
     data["RiseQuestions"] = []
     lower = p["Levels"] != "Level 1" if lower is None else lower
+    if mode != "story" and any(stage.get("Type") == "branch" for stage in p["Stages"]):
+        import base64
+
+        sheet = (BASE / "web/assets/scenario-characters.b64").read_text().strip()
+        data["CharacterSheet"] = "data:image/jpeg;base64," + sheet
     data["ExerciseLevel"] = "Lower Level" if lower else "Level 1"
     data["SceneImages"] = image_files or [
         image_path(root, n).name if root else f"scene_{n}.png"
@@ -113,12 +118,16 @@ def player(p, mode, root=None, lower=None, image_files=None):
             "__GAME_SCRIPT__",
             (BASE / "templates/ExerciseExtras.js").read_text(encoding="utf-8")
             + "\n"
+            + (BASE / "templates/ExerciseWorlds.js").read_text(encoding="utf-8")
+            + "\n"
             + (BASE / "templates/ExercisePlayer.js").read_text(encoding="utf-8"),
         ).replace(
             "__GAME_STYLE__",
             (BASE / "templates/ExercisePlayer.css").read_text(encoding="utf-8")
             + "\n"
-            + (BASE / "templates/ExerciseExtras.css").read_text(encoding="utf-8"),
+            + (BASE / "templates/ExerciseExtras.css").read_text(encoding="utf-8")
+            + "\n"
+            + (BASE / "templates/ExerciseWorlds.css").read_text(encoding="utf-8"),
         )
     text = (
         text.replace("__ACTIVITY_TITLE__", html.escape(p["Title"], quote=True))

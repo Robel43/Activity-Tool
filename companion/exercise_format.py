@@ -40,7 +40,7 @@ def simple_errors(p):
         errors.append("Use at least four relevant mechanics across the six stages.")
     if not any(
         isinstance(s, dict)
-        and s.get("Type") in ("chat", "scan", "focus", "device", "pack", "schedule")
+        and s.get("Type") in ("chat", "scan", "focus", "device", "pack", "schedule", "branch", "browser", "allocate")
         for s in stages
     ):
         errors.append(
@@ -69,6 +69,9 @@ def simple_errors(p):
         if not isinstance(s.get("Items"), list) or not isinstance(s.get("Targets"), list):
             continue
         layouts = {
+            "branch": {"portrait"},
+            "browser": {"bookmarks"},
+            "allocate": {"pots"},
             "chat": {"messenger", "inbox"},
             "scan": {"radar", "inspection"},
             "focus": {"desk"},
@@ -98,7 +101,7 @@ def simple_errors(p):
             errors.append(name + "choose a supported game Layout.")
         if s.get("Type") == "memory":
             errors.append(name + "hidden memory cards are removed.")
-        if len(s["Items"]) > 4:
+        if len(s["Items"]) > (6 if s.get("Type") == "branch" and p.get("Levels") == "Level 1" else 4):
             errors.append(
                 name
                 + "keep the board to at most four short tasks/items; three or four may be visible together."

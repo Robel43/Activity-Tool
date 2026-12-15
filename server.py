@@ -45,6 +45,8 @@ from game_rules import LAYOUTS
 from image_assets import cached_image, preview_manifest
 
 ROUTES = [
+    Route("GET", "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/index.html", "review_preview"),
+    Route("GET", "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/assets/(images|audio)/([A-Za-z0-9_. -]+)", "review_preview_asset"),
     Route("POST", "/api/projects/([a-f0-9]{32})/scorm", "scorm_export"),
     Route("GET", "/healthz", "health"),
     Route("GET", "/api/backups/([a-f0-9]{32})", "backup_download"),
@@ -129,7 +131,7 @@ ROUTES = [
     Route("POST", "/api/requests/([a-f0-9]{32})/load", "handle_request_load", 0),
     Route(
         "POST",
-        "/api/projects/([a-f0-9]{32})/reviews(?:/([a-f0-9]{32})/(save|attachment|remove-attachment|prepare|import))?",
+        "/api/projects/([a-f0-9]{32})/reviews(?:/([a-f0-9]{32})/(save|attachment|remove-attachment|prepare|import|approve|reject))?",
         "handle_review_action",
         0,
     ),
@@ -172,7 +174,7 @@ def watch_requests(stop):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ActivityStudioWeb/1.22"
+    server_version = "ActivityStudioWeb/1.23"
 
     def log_message(self, *args):
         LOGGER.info(
@@ -421,7 +423,7 @@ class Handler(BaseHTTPRequestHandler):
                 "requests": requests_list(),
                 "queue": QUEUE.public(),
                 "localVoice": local_tts.availability(),
-                "version": "Web 1.22",
+                "version": "Web 1.23",
             }
         )
 
@@ -439,7 +441,7 @@ class Handler(BaseHTTPRequestHandler):
             if not any((a["file"] == name for a in record["attachments"])):
                 raise core.UserError("Choose an attached screenshot.")
             return self.file(review_engine.folder(pid, rid) / name)
-        record["error"] = REQUEST_ERRORS.get(record.get("requestId"))
+        record["error"] = record.get("error") or REQUEST_ERRORS.get(record.get("requestId"))
         return self.json(record)
 
     def handle_project_status(self, m, body, raw):
@@ -485,6 +487,26 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(memory.getvalue())
         return
+
+    def review_preview(self, m, body, raw):
+        import review_proposals
+
+        project = review_proposals.candidate(m[1], m[2])
+        lower = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("level", ["lower"])[0] != "upper"
+        return self.raw(exporter.player(project, m[3], core.project_dir(m[1]), lower=lower).encode())
+
+    def review_preview_asset(self, m, body, raw):
+        import review_proposals
+
+        pid, rid, mode, kind, name = m.groups()
+        project = review_proposals.candidate(pid, rid)
+        if kind == "images":
+            return self.file(review_proposals.preview_image(pid, rid, name))
+        root = core.project_dir(pid)
+        clip = next((clip for clip in core.clips(project) if clip["Name"] == name), None)
+        if not clip or core.audio_status(root, clip, core.settings()) not in ("Ready", "Original recording"):
+            raise core.UserError("This proposal has new narration. Generate it after approval.")
+        return self.file(audio_profiles.directory(root) / name)
 
     def handle_preview(self, m, body, raw):
         root = core.project_dir(m[1])
@@ -676,6 +698,11 @@ class Handler(BaseHTTPRequestHandler):
         pid, rid, action = m.groups()
         if not rid:
             return self.json(review_engine.save(pid, body))
+        if action in ("approve", "reject"):
+            import review_proposals
+
+            review_proposals.decide(pid, rid, body, action == "approve")
+            return self.json(review_engine.info(pid, rid))
         if action == "save":
             return self.json(review_engine.save(pid, body, rid))
         if action == "attachment":
@@ -766,7 +793,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(exporter.make_export(pid, bool(body.get("draft"))))
 
     def health(self, m, body, raw):
-        return self.json({"status": "ok", "version": "Web 1.22"})
+        return self.json({"status": "ok", "version": "Web 1.23"})
 
     def backup_create(self, m, body, raw):
         return self.json(data_backup.create(QUEUE))

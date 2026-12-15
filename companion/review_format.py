@@ -52,6 +52,10 @@ def permitted(path, areas):
         return "brief" in areas or root == "CharacterDescription" and "images" in areas
     if root in ("Questions", "RiseQuestions"):
         return "questions" in areas
+    if root == "ConceptTeaching":
+        return "story" in areas
+    if root == "ExerciseIntro":
+        return "exercise" in areas
     if root == "Stages":
         return "exercise" in areas
     if root == "VideoScripts":

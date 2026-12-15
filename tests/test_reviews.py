@@ -30,7 +30,13 @@ class ReviewTests(unittest.TestCase):
             root / "results/ready.json",
             {"RequestId": request["id"], "ContentHash": core.digest(raw), "ImageHashes": hashes},
         )
-        return core.load_request(request["id"])
+        core.load_request(request["id"])
+        import review_proposals
+
+        proposal = reviews.info(r["pid"], r["id"])
+        if proposal["status"] == "Awaiting approval":
+            review_proposals.decide(r["pid"], r["id"], proposal, True)
+        return core.snapshot(r["pid"])
 
     def test_saved_draft_screenshots_request_and_revision_protection(self):
         pid, r = self.draft()
@@ -66,11 +72,13 @@ class ReviewTests(unittest.TestCase):
         for key in ("Scenes", "Questions", "RiseQuestions", "VideoScripts", "Title", "Character"):
             self.assertEqual(result["project"][key], before["project"][key])
         record = reviews.info(pid, r["id"])
-        self.assertEqual(record["status"], "Updated")
+        self.assertEqual(record["status"], "Approved")
         self.assertEqual(record["changes"][0]["path"], "Stages.0.Instruction")
         p = copy.deepcopy(result["project"])
         p["Stages"][0]["Instruction"] = "Send each reply to its message."
-        self.finish(record, p)
+        followup = reviews.save(pid, {"issues": "Shorten the instruction again.", "areas": ["exercise"]})
+        followup = reviews.prepare(pid, followup["id"])
+        self.finish(followup, p)
         self.assertEqual(
             core.snapshot(pid)["project"]["Stages"][0]["Instruction"], p["Stages"][0]["Instruction"]
         )
@@ -140,7 +148,10 @@ class ReviewTests(unittest.TestCase):
         p = core.snapshot(pid)["project"]
         p["Scenes"][0]["LowerText"] = "Noah is making a bowl at class."
         record = reviews.import_response(pid, r["id"], json.dumps(p))
-        self.assertEqual(record["status"], "Updated")
+        self.assertEqual(record["status"], "Awaiting approval")
+        import review_proposals
+
+        review_proposals.decide(pid, record["id"], record, True)
         r = reviews.save(
             pid, {"issues": "Check whether anything else needs changing.", "areas": ["story"]}
         )

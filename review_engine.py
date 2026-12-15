@@ -31,6 +31,16 @@ def info(pid, rid):
     if record.get("requestId"):
         request = core.request_info(record["requestId"])
         record["request"] = request
+    if record.get("requestId") and record.get("status") in ("Queued", "Running", "With Codex"):
+        import runner_status
+
+        status = runner_status.info(core.DATA / "requests" / record["requestId"])
+        record["runner"] = status
+        if status.get("state") == "Running":
+            record["status"] = "Running"
+        elif status.get("state") in ("Failed", "Usage limit"):
+            record["status"] = "Needs attention"
+            record["error"] = status.get("reason")
     return record
 
 
@@ -154,7 +164,9 @@ def prepare(pid, rid):
             return info(pid, rid)
         if not record["issues"] or not record["areas"]:
             raise core.UserError("Describe the issue and select at least one section to update.")
-        p = core.snapshot(pid)["project"]
+        base = core.snapshot(pid)
+        p = base["project"]
+        record["baseToken"] = core.project_token(pid, editor_only=True)
         result = core.prepare_request({**p, "Scenes": len(p["Scenes"])}, preserve_character=True)
         root = core.DATA / "requests" / result["id"]
         request = core.read_json(root / "request.json")
@@ -189,8 +201,11 @@ def prepare(pid, rid):
         core.atomic(root / "request.json", request)
         core.atomic(root / "snapshot.json", p)
         core.atomic(root / "results/activity.json", p)
+        import runner_status
+
+        runner_status.enqueue(result["id"])
         record.update(
-            status="With Codex",
+            status="Queued",
             requestId=result["id"],
             updated=time.time(),
             revision=record["revision"] + 1,
@@ -200,81 +215,9 @@ def prepare(pid, rid):
 
 
 def apply_request(root, request_info, raw, marker):
-    request = request_info["brief"]
-    pid = request["OriginProject"]
-    rid = request["ReviewId"]
-    areas = request["ReviewAreas"]
-    with core.LOCK:
-        current = core.snapshot(pid)
-        before = core.read_json(root / "snapshot.json")
-        candidate = json.loads(raw.decode("utf-8-sig"))
-        errors = review_errors(before, candidate, areas)
-        if marker.get("ImageHashes") and "images" not in areas:
-            errors.append("This review does not allow scene image replacements.")
-        if errors:
-            raise core.UserError("\n".join(errors))
-        if core.content_hash(current["project"]) != core.content_hash(before):
-            raise core.UserError(
-                "This Activity changed after the review request was prepared. Start a fresh review to preserve the newer edits."
-            )
-        for name in marker.get("ImageHashes", {}):
-            number = int(re.search("[1-6]", name)[0])
-            canonical = f"scene_{number}.png"
-            image = core.project_dir(pid) / "images" / canonical
-            original = request.get("ReviewImageHashes", {}).get(canonical)
-            if (core.digest(image.read_bytes()) if image.exists() else None) != original:
-                raise core.UserError(
-                    "A scene image changed while this review was running. Start a fresh review."
-                )
-        changes = differences(normalize(before), normalize(candidate))
-        for i, scene in enumerate(candidate["Scenes"]):
-            scene["ImageApproved"] = current["project"]["Scenes"][i].get("ImageApproved", False)
-        if changes:
-            core.save_project(
-                pid,
-                candidate,
-                current["revision"],
-                current["syncToken"],
-                bind_changed_scripts="video" in areas,
-            )
-        for name in marker.get("ImageHashes", {}):
-            number = int(re.search("[1-6]", name)[0])
-            blob = (root / "results/images" / name).read_bytes()
-            core.put_image(pid, number - 1, blob)
-            changes.append(
-                {
-                    "path": "Scene image " + str(number),
-                    "before": "Previous image",
-                    "after": "Updated image",
-                }
-            )
-        result = core.snapshot(pid)
-        core.complete_request(root, result, marker)
-        if marker.get("ImageHashes"):
-            updated_request = core.read_json(root / "request.json")
-            for name in marker["ImageHashes"]:
-                number = int(re.search("[1-6]", name)[0])
-                canonical = f"scene_{number}.png"
-                updated_request["ReviewImageHashes"][canonical] = core.digest(
-                    (core.project_dir(pid) / "images" / canonical).read_bytes()
-                )
-            core.atomic(root / "request.json", updated_request)
-        notes = (
-            (root / "results/review-notes.txt").read_text(encoding="utf-8-sig")[:20000]
-            if (root / "results/review-notes.txt").is_file()
-            else ""
-        )
-        path = folder(pid, rid)
-        record = core.read_json(path / "review.json")
-        record.update(
-            status="Updated" if changes else "No changes",
-            changes=changes,
-            notes=notes,
-            updated=time.time(),
-            revision=record["revision"] + 1,
-        )
-        core.atomic(path / "review.json", record)
-        return result
+    from review_proposals import stage
+
+    return stage(root, request_info, raw, marker)
 
 
 def import_response(pid, rid, text):

@@ -1,0 +1,122 @@
+import copy
+import json
+import unittest
+
+import review_engine
+import review_proposals
+from companion.learning_format import examples, simulation_errors, teaching_errors
+from companion.validate_activity import validate
+from tests.test_studio import core, exporter, fixture_image, project
+
+
+class LearningWorldTests(unittest.TestCase):
+    def test_branch_retry_topology_and_lower_limit(self):
+        branch = examples()[0]
+        self.assertEqual(simulation_errors(branch), [])
+        branch["Items"][0]["Choices"][1]["Next"] = 2
+        self.assertTrue(any("retry stays" in e for e in simulation_errors(branch)))
+        branch = examples()[0]
+        branch["Items"].append(copy.deepcopy(branch["Items"][0]))
+        self.assertTrue(any("two or three" in e for e in simulation_errors(branch)))
+
+    def test_reachable_pots_and_named_browser_pages(self):
+        branch, browser, pots = examples()
+        self.assertEqual(simulation_errors(browser), [])
+        self.assertEqual(simulation_errors(pots), [])
+        pots["Allocations"][0]["Amount"] = "6"
+        self.assertTrue(simulation_errors(pots))
+        browser["Targets"] = ["Not one of these pages"]
+        self.assertTrue(simulation_errors(browser))
+
+    def test_recorded_question_includes_choices_and_individual_choices_exist(self):
+        p = project()
+        p["Stages"][0] = examples()[0]
+        p["Stages"][1] = examples()[1]
+        p["Stages"][2] = examples()[2]
+        self.assertEqual(validate(p), [])
+        clips = {c["Name"]: c["Text"] for c in core.clips(p)}
+        self.assertIn("Would you like my seat?", clips["stage_01_node_01_question.wav"])
+        self.assertIn("Keep looking at your phone.", clips["stage_01_node_01_question.wav"])
+        self.assertEqual(clips["stage_01_node_01_choice_01.wav"], "Would you like my seat?")
+        self.assertTrue(clips["stage_01_node_01_feedback_02.wav"].startswith("Try again."))
+        self.assertIn("concept_LowerLevel_Why.wav", clips)
+        html = exporter.player(p, "exercise")
+        self.assertIn("data:image/jpeg;base64,", html)
+        self.assertIn("awardSkill", html)
+        self.assertNotIn("__GAME_SCRIPT__", html)
+
+    def test_both_story_versions_teach_why_and_how_with_recorded_audio(self):
+        p = project()
+        self.assertEqual(teaching_errors(p, True), [])
+        del p["ConceptTeaching"]["LowerLevel"]["Why"]
+        self.assertTrue(teaching_errors(p, True))
+        lower = exporter.player(project(), "story", lower=True)
+        upper = exporter.player(project(), "story", lower=False)
+        self.assertIn('"ExerciseLevel": "Lower Level"', lower)
+        self.assertIn('"ExerciseLevel": "Level 1"', upper)
+        self.assertIn("conceptSummary", lower)
+        self.assertIn("storyPrefix", upper)
+
+
+class ReviewApprovalTests(unittest.TestCase):
+    def proposal(self, areas=None, image=False):
+        pid = core.create_project(project())
+        core.put_image(pid, 0, fixture_image())
+        record = review_engine.save(pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]})
+        record = review_engine.prepare(pid, record["id"])
+        root = core.DATA / "requests" / record["requestId"]
+        proposed = core.snapshot(pid)["project"]
+        proposed["Stages"][0]["Instruction"] = "Put each card in its group."
+        core.atomic(root / "results/activity.json", proposed)
+        marker = {"RequestId": record["requestId"], "ContentHash": core.digest((root / "results/activity.json").read_bytes()), "ImageHashes": {}}
+        core.atomic(root / "results/ready.json", marker)
+        return pid, record, root
+
+    def test_cli_is_queued_and_result_waits_for_approval(self):
+        pid, record, root = self.proposal()
+        self.assertTrue((root / ".runner-queued").exists())
+        before = (core.project_dir(pid) / "activity.json").read_bytes()
+        core.load_request(record["requestId"])
+        record = review_engine.info(pid, record["id"])
+        self.assertEqual(record["status"], "Awaiting approval")
+        self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
+        self.assertFalse(core.request_pending(root))
+        core.load_request(record["requestId"])
+        self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
+        review_proposals.decide(pid, record["id"], record, True)
+        self.assertEqual(core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group.")
+
+    def test_rejection_and_tampered_proposals_keep_main(self):
+        pid, record, root = self.proposal()
+        core.load_request(record["requestId"])
+        record = review_engine.info(pid, record["id"])
+        before = (core.project_dir(pid) / "activity.json").read_bytes()
+        review_proposals.decide(pid, record["id"], record, False)
+        self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
+        with self.assertRaises(core.UserError):
+            review_proposals.decide(pid, record["id"], record, True)
+        pid, record, root = self.proposal()
+        core.load_request(record["requestId"])
+        record = review_engine.info(pid, record["id"])
+        file = review_engine.folder(pid, record["id"]) / "proposal/activity.json"
+        file.write_text("{}")
+        with self.assertRaises(core.UserError):
+            review_proposals.decide(pid, record["id"], record, True)
+
+    def test_approval_refuses_newer_activity_or_image(self):
+        for change_image in (False, True):
+            pid, record, root = self.proposal()
+            core.load_request(record["requestId"])
+            record = review_engine.info(pid, record["id"])
+            if change_image:
+                core.put_image(pid, 0, fixture_image())
+            else:
+                current = core.snapshot(pid)
+                current["project"]["Goal"] = "A newer learning goal."
+                core.save_project(pid, current["project"], current["revision"])
+            with self.assertRaises(core.UserError):
+                review_proposals.decide(pid, record["id"], record, True)
+
+
+if __name__ == "__main__":
+    unittest.main()

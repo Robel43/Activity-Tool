@@ -53,6 +53,14 @@ def clips(p):
         if text.strip():
             result.append({"Name": name + ".wav", "Text": text})
 
+    from game_rules import INTRO_TEXTS
+
+    add("exercise_intro", INTRO_TEXTS.get(p.get("ExerciseIntro", "mission"), INTRO_TEXTS["mission"]))
+    for level in ("LowerLevel", "Level1"):
+        teaching = p.get("ConceptTeaching", {}).get(level, {})
+        for field, text in teaching.items():
+            if field in ("Meaning", "Why", "How", "Differences"):
+                add("concept_" + level + "_" + field, text)
     add("activity_title", p["Title"])
     add("activity_goal", p["Goal"])
     add(
@@ -102,6 +110,20 @@ def clips(p):
             ("_retry", "RetryFeedback"),
         ]:
             add(n + suffix, instruction_text(s, i - 1) if field == "Instruction" else s[field])
+        if s["Type"] == "branch":
+            for variant, nodes in (("", s["Items"]), ("upper_", s.get("UpperItems", []))):
+                for j, node in enumerate(nodes, 1):
+                    base = f"{n}_{variant}node_{j:02}"
+                    add(base + "_question", node["Situation"] + " " + node["Text"] + " " + " ".join(f"Choice {c}: " + choice["Text"] for c, choice in enumerate(node["Choices"], 1)))
+                    for c, choice in enumerate(node["Choices"], 1):
+                        add(f"{base}_choice_{c:02}", choice["Text"])
+                        add(f"{base}_feedback_{c:02}", ("Correct. " if choice["Correct"] else "Try again. ") + choice["Feedback"])
+        if s["Type"] == "browser":
+            for j, item in enumerate(s["Items"], 1):
+                add(f"{n}_page_{j:02}", item["Target"])
+        if s["Type"] == "allocate":
+            for j, pot in enumerate(s["Allocations"], 1):
+                add(f"{n}_pot_{j:02}", pot["Label"] + ": " + pot["Amount"])
         if s["Type"] == "focus":
             add(n + "_distraction", distraction_text(s))
         for j, item in enumerate(s["Items"], 1):
@@ -188,6 +210,8 @@ def parse_activity(text, bind_video=True):
         "RiseQuestions",
         "Stages",
         "VideoScripts",
+        "ConceptTeaching",
+        "ExerciseIntro",
     }
     p = {k: v for k, v in p.items() if k in allowed}
     p["Reviewed"] = False

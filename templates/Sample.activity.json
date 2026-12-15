@@ -572,5 +572,20 @@
         }
       ]
     }
-  }
+  },
+  "ConceptTeaching": {
+    "LowerLevel": {
+      "Meaning": "Clarification means making something clear.",
+      "Why": "Asking helps you understand what to do.",
+      "How": "Say which part you do not understand. Ask for it again.",
+      "Differences": ""
+    },
+    "Level1": {
+      "Meaning": "Clarification means asking for more information when a message or instruction is unclear.",
+      "Why": "Clear information helps you act with confidence and avoid misunderstandings.",
+      "How": "Pause, explain which part is unclear, ask a specific question, then check your understanding.",
+      "Differences": ""
+    }
+  },
+  "ExerciseIntro": "mission"
 }

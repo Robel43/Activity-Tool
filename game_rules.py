@@ -1,6 +1,9 @@
 """Shared learner instructions: the visible guide and WAV script stay identical."""
 
 LAYOUTS = {
+    "branch": ["portrait"],
+    "browser": ["bookmarks"],
+    "allocate": ["pots"],
     "choice": ["decision"],
     "sort": ["baskets", "shelves", "delivery"],
     "build": ["speech", "message"],
@@ -19,6 +22,9 @@ LAYOUTS = {
     "budget": ["wallet"],
 }
 GUIDES = {
+    "portrait": "Choose an action. Listen to it and the feedback. Get it right to continue.",
+    "bookmarks": "Save the page with the star. Open Bookmarks to find it again.",
+    "pots": "Tap money, then a pot. Tap placed money to return it. Check your plan.",
     "settings": "Use the switches and slider. Set each control as shown. Check your phone.",
     "packing": "Tap plus to add an item. Tap minus to remove one. Check your bag.",
     "planner": "Drag a task to a time. Or tap it, then Place selected card. Tap a placed task to return it. Check your plan.",
@@ -106,6 +112,9 @@ def exercise_data(project, lower):
 
     stages = copy.deepcopy(project["Stages"])
     for number, stage in enumerate(stages, 1):
+        if not lower and stage.get("Type") == "branch" and stage.get("UpperItems"):
+            stage["Items"] = stage["UpperItems"]
+            stage["NodeAudioVariant"] = "upper_"
         stage["StoryReminder"] = []
         if lower and stage.get("Basis") in ("story", "mixed"):
             for ref in stage.get("StoryScenes", []):
@@ -139,3 +148,10 @@ def exercise_data(project, lower):
                 for i, group in enumerate(groups)
             ]
     return stages
+
+
+INTRO_TEXTS = {
+    "mission": "Try the skill in everyday situations. Take your time and collect skill tokens.",
+    "passport": "Practise the skill on a short journey. Collect tokens as you go.",
+    "studio": "Try, explore and practise. Use what you learn in your day.",
+}

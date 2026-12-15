@@ -1,0 +1,1 @@
+Fictional AI-generated adult characters created for Activity Studio. The application MIT licence covers this bundled artwork. Sprite columns: talking/open hand, happy/thumbs-up, gently disappointed/hands clasped. Top row: male guide. Bottom row: female guide. JPEG stored as base64 text for portable, offline exports.

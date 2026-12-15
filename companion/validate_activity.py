@@ -11,9 +11,11 @@ from pathlib import Path
 
 try:
     from .exercise_format import THEMES, simple_errors, variation_errors, without_exercise
+    from .learning_format import simulation_errors, teaching_errors
     from .video_format import video_errors, without_video
 except ImportError:
     from exercise_format import THEMES, simple_errors, variation_errors, without_exercise
+    from learning_format import simulation_errors, teaching_errors
     from video_format import video_errors, without_video
 
 CATEGORIES = [
@@ -26,6 +28,9 @@ CATEGORIES = [
     "Financial Literacy",
 ]
 TYPES = {
+    "branch",
+    "browser",
+    "allocate",
     "choice",
     "sort",
     "sequence",
@@ -53,6 +58,7 @@ def validate(data, request=None):
     errors = []
     if not isinstance(data, dict):
         return ["Activity JSON must be one object."]
+    errors += teaching_errors(data, bool(request and request.get("Mode") == "draft" and request.get("TeachConcept")))
     for field in ["Title", "Goal", "Character", "CharacterDescription"]:
         if not nonempty(data.get(field)):
             errors.append(field + " is required.")
@@ -144,6 +150,8 @@ def validate(data, request=None):
                     errors.append(name + ": link the story scene needed for this example.")
                 elif stage.get("Basis") == "concept" and refs:
                     errors.append(name + ": concept practice does not need story scene links.")
+            if section == "Stages":
+                errors += [name + ": " + error for error in simulation_errors(stage, data.get("Levels") != "Level 1")]
             kind = stage.get("Type")
             if kind not in allowed:
                 errors.append(name + ": unsupported interaction type.")
