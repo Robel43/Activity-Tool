@@ -1,9 +1,9 @@
 import copy
 import json
-import unittest
 import threading
-import urllib.request
+import unittest
 import urllib.error
+import urllib.request
 from http.server import ThreadingHTTPServer
 
 import review_engine
@@ -74,19 +74,33 @@ class ReviewApprovalTests(unittest.TestCase):
         worker.start()
         base = f"http://127.0.0.1:{http.server_port}"
         try:
-            with urllib.request.urlopen(base + f"/project/{pid}/review/{record['id']}/preview/story/index.html?level=upper") as response:
+            with urllib.request.urlopen(
+                base + f"/project/{pid}/review/{record['id']}/preview/story/index.html?level=upper"
+            ) as response:
                 preview = response.read().decode()
             self.assertIn('"ExerciseLevel": "Level 1"', preview)
             self.assertEqual(before, main.read_bytes())
             endpoint = base + f"/api/projects/{pid}/reviews/{record['id']}/approve"
             headers = {"Content-Type": "application/json", "X-Requested-With": "ActivityStudio"}
-            stale = urllib.request.Request(endpoint, data=json.dumps({"revision": record["revision"], "proposalHash": proposal["proposalHash"]}).encode(), headers=headers)
+            stale = urllib.request.Request(
+                endpoint,
+                data=json.dumps(
+                    {"revision": record["revision"], "proposalHash": proposal["proposalHash"]}
+                ).encode(),
+                headers=headers,
+            )
             with self.assertRaises(urllib.error.HTTPError) as error:
                 urllib.request.urlopen(stale)
             self.assertEqual(error.exception.code, 400)
             error.exception.read()
             self.assertEqual(before, main.read_bytes())
-            valid = urllib.request.Request(endpoint, data=json.dumps({"revision": proposal["revision"], "proposalHash": proposal["proposalHash"]}).encode(), headers=headers)
+            valid = urllib.request.Request(
+                endpoint,
+                data=json.dumps(
+                    {"revision": proposal["revision"], "proposalHash": proposal["proposalHash"]}
+                ).encode(),
+                headers=headers,
+            )
             with urllib.request.urlopen(valid) as response:
                 self.assertEqual(json.load(response)["status"], "Approved")
         finally:
@@ -97,13 +111,19 @@ class ReviewApprovalTests(unittest.TestCase):
     def proposal(self, areas=None, image=False):
         pid = core.create_project(project())
         core.put_image(pid, 0, fixture_image())
-        record = review_engine.save(pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]})
+        record = review_engine.save(
+            pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]}
+        )
         record = review_engine.prepare(pid, record["id"])
         root = core.DATA / "requests" / record["requestId"]
         proposed = core.snapshot(pid)["project"]
         proposed["Stages"][0]["Instruction"] = "Put each card in its group."
         core.atomic(root / "results/activity.json", proposed)
-        marker = {"RequestId": record["requestId"], "ContentHash": core.digest((root / "results/activity.json").read_bytes()), "ImageHashes": {}}
+        marker = {
+            "RequestId": record["requestId"],
+            "ContentHash": core.digest((root / "results/activity.json").read_bytes()),
+            "ImageHashes": {},
+        }
         core.atomic(root / "results/ready.json", marker)
         return pid, record, root
 
@@ -119,7 +139,9 @@ class ReviewApprovalTests(unittest.TestCase):
         core.load_request(record["requestId"])
         self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
         review_proposals.decide(pid, record["id"], record, True)
-        self.assertEqual(core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group.")
+        self.assertEqual(
+            core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group."
+        )
 
     def test_rejection_and_tampered_proposals_keep_main(self):
         pid, record, root = self.proposal()
