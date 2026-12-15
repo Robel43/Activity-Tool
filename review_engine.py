@@ -167,6 +167,7 @@ def prepare(pid, rid):
         base = core.snapshot(pid)
         p = base["project"]
         record["baseToken"] = core.project_token(pid, editor_only=True)
+        core.atomic(path / "baseline.json", p)
         result = core.prepare_request({**p, "Scenes": len(p["Scenes"])}, preserve_character=True)
         root = core.DATA / "requests" / result["id"]
         request = core.read_json(root / "request.json")

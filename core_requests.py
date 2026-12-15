@@ -232,7 +232,7 @@ def prepare_request(brief, preserve_character=False, *, title_selection=None):
             return {
                 "type": "object",
                 "properties": props,
-                "required": list(v),
+                "required": [key for key in v if key not in ("ConceptTeaching", "ExerciseIntro")],
                 "additionalProperties": False,
             }
         if isinstance(v, list):

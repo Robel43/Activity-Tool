@@ -1,9 +1,9 @@
 import copy
 import json
-import threading
 import unittest
-import urllib.error
+import threading
 import urllib.request
+import urllib.error
 from http.server import ThreadingHTTPServer
 
 import review_engine
@@ -63,6 +63,22 @@ class LearningWorldTests(unittest.TestCase):
 
 
 class ReviewApprovalTests(unittest.TestCase):
+    def test_cli_cannot_widen_scope_or_rewrite_the_educator_baseline(self):
+        pid, record, root = self.proposal()
+        request = core.read_json(root / "request.json")
+        request["ReviewAreas"] = ["brief", "story", "questions", "exercise", "images"]
+        core.atomic(root / "request.json", request)
+        proposed = core.read_json(root / "results/activity.json")
+        proposed["Title"] = "An unrequested title change"
+        core.atomic(root / "snapshot.json", proposed)
+        core.atomic(root / "results/activity.json", proposed)
+        marker = core.read_json(root / "results/ready.json")
+        marker["ContentHash"] = core.digest((root / "results/activity.json").read_bytes())
+        core.atomic(root / "results/ready.json", marker)
+        with self.assertRaises(core.UserError):
+            core.load_request(record["requestId"])
+        self.assertNotEqual(core.snapshot(pid)["project"]["Title"], proposed["Title"])
+
     def test_http_previews_are_read_only_and_approval_requires_current_proposal(self):
         pid, record, root = self.proposal()
         core.load_request(record["requestId"])
@@ -74,33 +90,19 @@ class ReviewApprovalTests(unittest.TestCase):
         worker.start()
         base = f"http://127.0.0.1:{http.server_port}"
         try:
-            with urllib.request.urlopen(
-                base + f"/project/{pid}/review/{record['id']}/preview/story/index.html?level=upper"
-            ) as response:
+            with urllib.request.urlopen(base + f"/project/{pid}/review/{record['id']}/preview/story/index.html?level=upper") as response:
                 preview = response.read().decode()
             self.assertIn('"ExerciseLevel": "Level 1"', preview)
             self.assertEqual(before, main.read_bytes())
             endpoint = base + f"/api/projects/{pid}/reviews/{record['id']}/approve"
             headers = {"Content-Type": "application/json", "X-Requested-With": "ActivityStudio"}
-            stale = urllib.request.Request(
-                endpoint,
-                data=json.dumps(
-                    {"revision": record["revision"], "proposalHash": proposal["proposalHash"]}
-                ).encode(),
-                headers=headers,
-            )
+            stale = urllib.request.Request(endpoint, data=json.dumps({"revision": record["revision"], "proposalHash": proposal["proposalHash"]}).encode(), headers=headers)
             with self.assertRaises(urllib.error.HTTPError) as error:
                 urllib.request.urlopen(stale)
             self.assertEqual(error.exception.code, 400)
             error.exception.read()
             self.assertEqual(before, main.read_bytes())
-            valid = urllib.request.Request(
-                endpoint,
-                data=json.dumps(
-                    {"revision": proposal["revision"], "proposalHash": proposal["proposalHash"]}
-                ).encode(),
-                headers=headers,
-            )
+            valid = urllib.request.Request(endpoint, data=json.dumps({"revision": proposal["revision"], "proposalHash": proposal["proposalHash"]}).encode(), headers=headers)
             with urllib.request.urlopen(valid) as response:
                 self.assertEqual(json.load(response)["status"], "Approved")
         finally:
@@ -111,19 +113,13 @@ class ReviewApprovalTests(unittest.TestCase):
     def proposal(self, areas=None, image=False):
         pid = core.create_project(project())
         core.put_image(pid, 0, fixture_image())
-        record = review_engine.save(
-            pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]}
-        )
+        record = review_engine.save(pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]})
         record = review_engine.prepare(pid, record["id"])
         root = core.DATA / "requests" / record["requestId"]
         proposed = core.snapshot(pid)["project"]
         proposed["Stages"][0]["Instruction"] = "Put each card in its group."
         core.atomic(root / "results/activity.json", proposed)
-        marker = {
-            "RequestId": record["requestId"],
-            "ContentHash": core.digest((root / "results/activity.json").read_bytes()),
-            "ImageHashes": {},
-        }
+        marker = {"RequestId": record["requestId"], "ContentHash": core.digest((root / "results/activity.json").read_bytes()), "ImageHashes": {}}
         core.atomic(root / "results/ready.json", marker)
         return pid, record, root
 
@@ -139,9 +135,7 @@ class ReviewApprovalTests(unittest.TestCase):
         core.load_request(record["requestId"])
         self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
         review_proposals.decide(pid, record["id"], record, True)
-        self.assertEqual(
-            core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group."
-        )
+        self.assertEqual(core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group.")
 
     def test_rejection_and_tampered_proposals_keep_main(self):
         pid, record, root = self.proposal()

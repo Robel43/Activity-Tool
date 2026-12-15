@@ -24,15 +24,18 @@ def stage(root, request_info, raw, marker):
     with core.LOCK:
         path = record_folder(pid, rid)
         record = core.read_json(path / "review.json")
+        if record.get("requestId") != root.name:
+            raise core.UserError("This result does not belong to the selected review.")
         fingerprint = core.digest(json.dumps(marker, sort_keys=True).encode())
         if record.get("status") in ("Approved", "Rejected"):
             raise core.UserError("This review is closed. Start another review for further changes.")
         if record.get("resultHash") == fingerprint:
             return core.snapshot(pid)
-        before = core.read_json(root / "snapshot.json")
+        baseline = path / "baseline.json"
+        before = core.read_json(baseline if baseline.is_file() else root / "snapshot.json")
         candidate = core.parse_activity(raw.decode("utf-8-sig"), bind_video=False)
-        errors = review_errors(before, candidate, request["ReviewAreas"])
-        if marker.get("ImageHashes") and "images" not in request["ReviewAreas"]:
+        errors = review_errors(before, candidate, record["areas"])
+        if marker.get("ImageHashes") and "images" not in record["areas"]:
             errors.append("This review does not allow scene image replacements.")
         if errors:
             raise core.UserError("\n".join(errors))
@@ -111,6 +114,10 @@ def decide(pid, rid, body, approve):
             core.atomic(path / "review.json", record)
             return record
         proposed = candidate(pid, rid)
+        if not record.get("baseToken"):
+            raise core.UserError("Prepare a fresh review before approving this older proposal.")
+        if record.get("proposalImages") and "images" not in record["areas"]:
+            raise core.UserError("This review does not allow image changes.")
         current = core.snapshot(pid)
         before = core.read_json(path / "proposal/baseline.json")
         if core.content_hash(current["project"]) != core.content_hash(before) or (
