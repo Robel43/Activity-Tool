@@ -55,7 +55,9 @@ def clips(p):
 
     from game_rules import INTRO_TEXTS
 
-    add("exercise_intro", INTRO_TEXTS.get(p.get("ExerciseIntro", "mission"), INTRO_TEXTS["mission"]))
+    add(
+        "exercise_intro", INTRO_TEXTS.get(p.get("ExerciseIntro", "mission"), INTRO_TEXTS["mission"])
+    )
     for level in ("LowerLevel", "Level1"):
         teaching = p.get("ConceptTeaching", {}).get(level, {})
         for field, text in teaching.items():
@@ -114,10 +116,24 @@ def clips(p):
             for variant, nodes in (("", s["Items"]), ("upper_", s.get("UpperItems", []))):
                 for j, node in enumerate(nodes, 1):
                     base = f"{n}_{variant}node_{j:02}"
-                    add(base + "_question", node["Situation"] + " " + node["Text"] + " " + " ".join(f"Choice {c}: " + choice["Text"] for c, choice in enumerate(node["Choices"], 1)))
+                    add(
+                        base + "_question",
+                        node["Situation"]
+                        + " "
+                        + node["Text"]
+                        + " "
+                        + " ".join(
+                            f"Choice {c}: " + choice["Text"]
+                            for c, choice in enumerate(node["Choices"], 1)
+                        ),
+                    )
                     for c, choice in enumerate(node["Choices"], 1):
                         add(f"{base}_choice_{c:02}", choice["Text"])
-                        add(f"{base}_feedback_{c:02}", ("Correct. " if choice["Correct"] else "Try again. ") + choice["Feedback"])
+                        add(
+                            f"{base}_feedback_{c:02}",
+                            ("Correct. " if choice["Correct"] else "Try again. ")
+                            + choice["Feedback"],
+                        )
         if s["Type"] == "browser":
             for j, item in enumerate(s["Items"], 1):
                 add(f"{n}_page_{j:02}", item["Target"])

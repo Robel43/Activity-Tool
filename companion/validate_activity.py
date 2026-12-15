@@ -58,7 +58,9 @@ def validate(data, request=None):
     errors = []
     if not isinstance(data, dict):
         return ["Activity JSON must be one object."]
-    errors += teaching_errors(data, bool(request and request.get("Mode") == "draft" and request.get("TeachConcept")))
+    errors += teaching_errors(
+        data, bool(request and request.get("Mode") == "draft" and request.get("TeachConcept"))
+    )
     for field in ["Title", "Goal", "Character", "CharacterDescription"]:
         if not nonempty(data.get(field)):
             errors.append(field + " is required.")
@@ -151,7 +153,10 @@ def validate(data, request=None):
                 elif stage.get("Basis") == "concept" and refs:
                     errors.append(name + ": concept practice does not need story scene links.")
             if section == "Stages":
-                errors += [name + ": " + error for error in simulation_errors(stage, data.get("Levels") != "Level 1")]
+                errors += [
+                    name + ": " + error
+                    for error in simulation_errors(stage, data.get("Levels") != "Level 1")
+                ]
             kind = stage.get("Type")
             if kind not in allowed:
                 errors.append(name + ": unsupported interaction type.")

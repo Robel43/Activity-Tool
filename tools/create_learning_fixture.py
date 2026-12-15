@@ -35,8 +35,12 @@ def main():
         for clip in core.clips(p):
             (args.output / "assets/audio" / clip["Name"]).write_bytes(audio.getvalue())
         (args.output / "index.html").write_text(exporter.player(p, "exercise"), encoding="utf-8")
-        (args.output / "story.html").write_text(exporter.player(p, "story", lower=True), encoding="utf-8")
-        (args.output / "upper.html").write_text(exporter.player(p, "story", lower=False), encoding="utf-8")
+        (args.output / "story.html").write_text(
+            exporter.player(p, "story", lower=True), encoding="utf-8"
+        )
+        (args.output / "upper.html").write_text(
+            exporter.player(p, "story", lower=False), encoding="utf-8"
+        )
         (args.output / "project.json").write_text(json.dumps(p), encoding="utf-8")
 
 

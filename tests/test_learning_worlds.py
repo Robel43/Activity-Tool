@@ -62,13 +62,19 @@ class ReviewApprovalTests(unittest.TestCase):
     def proposal(self, areas=None, image=False):
         pid = core.create_project(project())
         core.put_image(pid, 0, fixture_image())
-        record = review_engine.save(pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]})
+        record = review_engine.save(
+            pid, {"issues": "Shorten the first instruction.", "areas": areas or ["exercise"]}
+        )
         record = review_engine.prepare(pid, record["id"])
         root = core.DATA / "requests" / record["requestId"]
         proposed = core.snapshot(pid)["project"]
         proposed["Stages"][0]["Instruction"] = "Put each card in its group."
         core.atomic(root / "results/activity.json", proposed)
-        marker = {"RequestId": record["requestId"], "ContentHash": core.digest((root / "results/activity.json").read_bytes()), "ImageHashes": {}}
+        marker = {
+            "RequestId": record["requestId"],
+            "ContentHash": core.digest((root / "results/activity.json").read_bytes()),
+            "ImageHashes": {},
+        }
         core.atomic(root / "results/ready.json", marker)
         return pid, record, root
 
@@ -84,7 +90,9 @@ class ReviewApprovalTests(unittest.TestCase):
         core.load_request(record["requestId"])
         self.assertEqual(before, (core.project_dir(pid) / "activity.json").read_bytes())
         review_proposals.decide(pid, record["id"], record, True)
-        self.assertEqual(core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group.")
+        self.assertEqual(
+            core.snapshot(pid)["project"]["Stages"][0]["Instruction"], "Put each card in its group."
+        )
 
     def test_rejection_and_tampered_proposals_keep_main(self):
         pid, record, root = self.proposal()

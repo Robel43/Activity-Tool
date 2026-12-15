@@ -193,7 +193,15 @@ def prepare_request(brief, preserve_character=False, *, title_selection=None):
     example = core.request_example(request)
     from companion.learning_format import examples
 
-    example["ConceptTeaching"] = {level: {"Meaning": "", "Why": "Explain why the skill helps.", "How": "Show how to use it in daily life.", "Differences": ""} for level in ("LowerLevel", "Level1")}
+    example["ConceptTeaching"] = {
+        level: {
+            "Meaning": "",
+            "Why": "Explain why the skill helps.",
+            "How": "Show how to use it in daily life.",
+            "Differences": "",
+        }
+        for level in ("LowerLevel", "Level1")
+    }
     example["ExerciseIntro"] = request.get("ExercisePlan", {}).get("Intro", "mission")
     core.atomic(refs / "practical-examples.json", examples())
     core.atomic(refs / "example.json", example)
@@ -214,7 +222,13 @@ def prepare_request(brief, preserve_character=False, *, title_selection=None):
                 props["Situation"] = {"type": "string"}
                 props["Choices"] = schema(examples()[0]["Items"][0]["Choices"])
             if "Layout" in v and "Items" in v:
-                props.update(Actor={"type": "string", "enum": ["male", "female"]}, ActorName={"type": "string"}, UpperItems=schema(examples()[0]["Items"]), Allocations=schema(examples()[2]["Allocations"]), SavingsGoal={"type": "string"})
+                props.update(
+                    Actor={"type": "string", "enum": ["male", "female"]},
+                    ActorName={"type": "string"},
+                    UpperItems=schema(examples()[0]["Items"]),
+                    Allocations=schema(examples()[2]["Allocations"]),
+                    SavingsGoal={"type": "string"},
+                )
             return {
                 "type": "object",
                 "properties": props,

@@ -76,7 +76,9 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(record["changes"][0]["path"], "Stages.0.Instruction")
         p = copy.deepcopy(result["project"])
         p["Stages"][0]["Instruction"] = "Send each reply to its message."
-        followup = reviews.save(pid, {"issues": "Shorten the instruction again.", "areas": ["exercise"]})
+        followup = reviews.save(
+            pid, {"issues": "Shorten the instruction again.", "areas": ["exercise"]}
+        )
         followup = reviews.prepare(pid, followup["id"])
         self.finish(followup, p)
         self.assertEqual(

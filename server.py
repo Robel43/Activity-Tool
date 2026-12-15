@@ -45,8 +45,16 @@ from game_rules import LAYOUTS
 from image_assets import cached_image, preview_manifest
 
 ROUTES = [
-    Route("GET", "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/index.html", "review_preview"),
-    Route("GET", "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/assets/(images|audio)/([A-Za-z0-9_. -]+)", "review_preview_asset"),
+    Route(
+        "GET",
+        "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/index.html",
+        "review_preview",
+    ),
+    Route(
+        "GET",
+        "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/assets/(images|audio)/([A-Za-z0-9_. -]+)",
+        "review_preview_asset",
+    ),
     Route("POST", "/api/projects/([a-f0-9]{32})/scorm", "scorm_export"),
     Route("GET", "/healthz", "health"),
     Route("GET", "/api/backups/([a-f0-9]{32})", "backup_download"),
@@ -492,8 +500,13 @@ class Handler(BaseHTTPRequestHandler):
         import review_proposals
 
         project = review_proposals.candidate(m[1], m[2])
-        lower = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("level", ["lower"])[0] != "upper"
-        return self.raw(exporter.player(project, m[3], core.project_dir(m[1]), lower=lower).encode())
+        lower = (
+            urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("level", ["lower"])[0]
+            != "upper"
+        )
+        return self.raw(
+            exporter.player(project, m[3], core.project_dir(m[1]), lower=lower).encode()
+        )
 
     def review_preview_asset(self, m, body, raw):
         import review_proposals
@@ -504,7 +517,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.file(review_proposals.preview_image(pid, rid, name))
         root = core.project_dir(pid)
         clip = next((clip for clip in core.clips(project) if clip["Name"] == name), None)
-        if not clip or core.audio_status(root, clip, core.settings()) not in ("Ready", "Original recording"):
+        if not clip or core.audio_status(root, clip, core.settings()) not in (
+            "Ready",
+            "Original recording",
+        ):
             raise core.UserError("This proposal has new narration. Generate it after approval.")
         return self.file(audio_profiles.directory(root) / name)
 

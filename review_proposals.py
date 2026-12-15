@@ -55,7 +55,11 @@ def stage(root, request_info, raw, marker):
             blobs[canonical] = blob
         changes = differences(normalize(before), normalize(candidate))
         changes += [
-            {"path": "Scene image " + name[6:-4], "before": "Previous image", "after": "Updated image"}
+            {
+                "path": "Scene image " + name[6:-4],
+                "before": "Previous image",
+                "after": "Updated image",
+            }
             for name in images
         ]
         core.atomic(proposal / "activity.json", candidate)
@@ -75,7 +79,9 @@ def stage(root, request_info, raw, marker):
         )
         core.atomic(path / "review.json", record)
         # Acknowledge this ready marker without rebasing the request's original snapshot.
-        core.atomic(root / "imported.json", {"id": pid, "ResultHash": fingerprint, "ReviewPending": True})
+        core.atomic(
+            root / "imported.json", {"id": pid, "ResultHash": fingerprint, "ReviewPending": True}
+        )
         return core.snapshot(pid)
 
 
@@ -96,7 +102,9 @@ def decide(pid, rid, body, approve):
         record = core.read_json(path / "review.json")
         if record.get("status") != "Awaiting approval":
             raise core.UserError("Choose a proposal that is awaiting approval.")
-        if body.get("revision") != record["revision"] or body.get("proposalHash") != record.get("proposalHash"):
+        if body.get("revision") != record["revision"] or body.get("proposalHash") != record.get(
+            "proposalHash"
+        ):
             raise core.UserError("This proposal changed. Reload it and review it before deciding.")
         if not approve:
             record.update(status="Rejected", revision=record["revision"] + 1, updated=time.time())
@@ -106,9 +114,12 @@ def decide(pid, rid, body, approve):
         current = core.snapshot(pid)
         before = core.read_json(path / "proposal/baseline.json")
         if core.content_hash(current["project"]) != core.content_hash(before) or (
-            record.get("baseToken") and core.project_token(pid, editor_only=True) != record["baseToken"]
+            record.get("baseToken")
+            and core.project_token(pid, editor_only=True) != record["baseToken"]
         ):
-            raise core.UserError("The main Activity changed. Start a fresh review so your newer work is preserved.")
+            raise core.UserError(
+                "The main Activity changed. Start a fresh review so your newer work is preserved."
+            )
         errors = review_errors(before, proposed, record["areas"])
         if errors:
             raise core.UserError("\n".join(errors))
@@ -121,7 +132,13 @@ def decide(pid, rid, body, approve):
         # Preserve current image approvals; replacements are invalidated by put_image.
         for i, scene in enumerate(proposed["Scenes"]):
             scene["ImageApproved"] = current["project"]["Scenes"][i].get("ImageApproved", False)
-        core.save_project(pid, proposed, current["revision"], current["syncToken"], bind_changed_scripts="video" in record["areas"])
+        core.save_project(
+            pid,
+            proposed,
+            current["revision"],
+            current["syncToken"],
+            bind_changed_scripts="video" in record["areas"],
+        )
         for name, blob in image_blobs.items():
             core.put_image(pid, int(name[6:-4]) - 1, blob)
         record.update(status="Approved", revision=record["revision"] + 1, updated=time.time())

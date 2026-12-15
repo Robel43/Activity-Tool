@@ -87,7 +87,17 @@ def plan(core, brief):
     }
     ranked = sorted(pool, key=lambda kind: (usage[kind], rng.random()))
     chosen = ranked[:6]
-    simulations = {"chat", "scan", "focus", "device", "pack", "schedule", "branch", "browser", "allocate"}
+    simulations = {
+        "chat",
+        "scan",
+        "focus",
+        "device",
+        "pack",
+        "schedule",
+        "branch",
+        "browser",
+        "allocate",
+    }
     if not simulations.intersection(chosen):
         chosen[-1] = next((k for k in pool if k in simulations))
     suggestions = []
@@ -102,10 +112,16 @@ def plan(core, brief):
     previous = []
     for row in core.list_projects()[:3]:
         try:
-            previous.append(core.read_json(core.project_dir(row["id"]) / "activity.json").get("ExerciseIntro"))
+            previous.append(
+                core.read_json(core.project_dir(row["id"]) / "activity.json").get("ExerciseIntro")
+            )
         except (OSError, ValueError):
             pass
-    pending = sorted((core.DATA / "requests").glob("*/request.json"), key=lambda file: file.stat().st_mtime_ns, reverse=True)[:5]
+    pending = sorted(
+        (core.DATA / "requests").glob("*/request.json"),
+        key=lambda file: file.stat().st_mtime_ns,
+        reverse=True,
+    )[:5]
     for file in reversed(pending):
         try:
             reserved = core.read_json(file).get("ExercisePlan", {}).get("Intro")
