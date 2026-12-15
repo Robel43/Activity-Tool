@@ -10,10 +10,17 @@ import review_engine
 import review_proposals
 from companion.learning_format import examples, simulation_errors, teaching_errors
 from companion.validate_activity import validate
-from tests.test_studio import core, exporter, fixture_image, project, server
+from tests.test_studio import core, exporter, fixture_image, project, ready_project, server
 
 
 class LearningWorldTests(unittest.TestCase):
+    def test_full_export_copies_teaching_and_intro_recordings(self):
+        pid = ready_project()
+        result = exporter.make_export(pid, False)
+        folder = core.project_dir(pid) / "exports" / result["token"]
+        self.assertTrue((folder / "Lower Level/assets/audio/concept_LowerLevel_Why.wav").is_file())
+        self.assertTrue((folder / "Interactive exercise/assets/audio/exercise_intro.wav").is_file())
+
     def test_legacy_activities_do_not_acquire_new_intro_audio_jobs(self):
         legacy = project()
         legacy.pop("ExerciseIntro", None)

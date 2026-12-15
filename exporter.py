@@ -582,9 +582,10 @@ def make_export(pid, draft=False, _reserved_token=None, *, expected_source=None)
                     if image.suffix in (".jpg", ".png"):
                         shutil.copy2(image, dest / "assets/images" / image.name)
                 for name in ready:
+                    story_audio = name.startswith(("lower_", "question_", "concept_"))
                     if (
                         name.startswith("activity_")
-                        or (mode == "story" and name.startswith(("lower_", "question_")))
+                        or (mode == "story" and story_audio)
                         or (
                             mode == "exercise"
                             and (
