@@ -67,7 +67,7 @@ game's point and token totals. Reward IDs are saved with SCORM resume data.
 All narration uses the tool's existing recorded WAV generation. The runtime does
 not use browser speech synthesis. New or changed clips appear in Audio for the
 existing queue and saved voice profile. Existing WAVs and keys are preserved;
-new exports need the newly required intro/teaching/scenario clips recorded first.
+activities using the new intro/teaching/scenario format need their new clips recorded first. Older activities do not acquire a new intro-audio job merely from installing this update.
 
 ## Validation
 

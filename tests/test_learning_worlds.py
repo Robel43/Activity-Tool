@@ -14,6 +14,14 @@ from tests.test_studio import core, exporter, fixture_image, project, server
 
 
 class LearningWorldTests(unittest.TestCase):
+    def test_legacy_activities_do_not_acquire_new_intro_audio_jobs(self):
+        legacy = project()
+        legacy.pop("ExerciseIntro", None)
+        legacy.pop("ConceptTeaching", None)
+        names = [clip["Name"] for clip in core.clips(legacy)]
+        self.assertNotIn("exercise_intro.wav", names)
+        self.assertFalse(any(name.startswith("concept_") for name in names))
+
     def test_branch_retry_topology_and_lower_limit(self):
         branch = examples()[0]
         self.assertEqual(simulation_errors(branch), [])

@@ -55,9 +55,8 @@ def clips(p):
 
     from game_rules import INTRO_TEXTS
 
-    add(
-        "exercise_intro", INTRO_TEXTS.get(p.get("ExerciseIntro", "mission"), INTRO_TEXTS["mission"])
-    )
+    if p.get("ExerciseIntro"):
+        add("exercise_intro", INTRO_TEXTS[p["ExerciseIntro"]])
     for level in ("LowerLevel", "Level1"):
         teaching = p.get("ConceptTeaching", {}).get(level, {})
         for field, text in teaching.items():
