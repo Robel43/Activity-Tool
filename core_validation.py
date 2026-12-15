@@ -58,6 +58,10 @@ def clips(p):
     if p.get("ExerciseIntro"):
         add("exercise_intro", INTRO_TEXTS[p["ExerciseIntro"]])
     for level in ("LowerLevel", "Level1"):
+        if (level == "LowerLevel" and p["Levels"] == "Level 1") or (
+            level == "Level1" and p["Levels"] == "Lower Level"
+        ):
+            continue
         teaching = p.get("ConceptTeaching", {}).get(level, {})
         for field, text in teaching.items():
             if field in ("Meaning", "Why", "How", "Differences"):
@@ -113,6 +117,8 @@ def clips(p):
             add(n + suffix, instruction_text(s, i - 1) if field == "Instruction" else s[field])
         if s["Type"] == "branch":
             for variant, nodes in (("", s["Items"]), ("upper_", s.get("UpperItems", []))):
+                if variant and p["Levels"] == "Lower Level":
+                    continue
                 for j, node in enumerate(nodes, 1):
                     base = f"{n}_{variant}node_{j:02}"
                     add(

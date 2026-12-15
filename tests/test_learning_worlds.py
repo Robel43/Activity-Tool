@@ -14,6 +14,13 @@ from tests.test_studio import core, exporter, fixture_image, project, ready_proj
 
 
 class LearningWorldTests(unittest.TestCase):
+    def test_lower_only_audio_excludes_upper_teaching(self):
+        p = project()
+        p["Levels"] = "Lower Level"
+        names = [clip["Name"] for clip in core.clips(p)]
+        self.assertIn("concept_LowerLevel_Why.wav", names)
+        self.assertFalse(any(name.startswith("concept_Level1_") for name in names))
+
     def test_full_export_copies_teaching_and_intro_recordings(self):
         pid = ready_project()
         result = exporter.make_export(pid, False)
