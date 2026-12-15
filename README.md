@@ -1,6 +1,6 @@
 # Activity Studio
 
-**Activity Studio Web 1.22** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
+**Activity Studio Web 1.23** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
 
 The learning content is designed for adults who benefit from clear language, short instructions, readable layouts and audio support, including people with intellectual disabilities. Educator review remains essential before sharing an activity.
 
@@ -153,7 +153,7 @@ The runner does not bypass account limits or approve educator review. Image comp
 5. **Video script:** review the script and produce the finished video separately if required.
 6. **Finish:** run checks, complete educator review and export.
 
-Use **Review & updates** to search existing activities by title or category, describe an error, select sections allowed to change and add screenshots. Review the corrections, regenerate affected audio and export again.
+Use **Review & updates** to search existing activities by title or category, describe an error, select sections allowed to change and add screenshots. Send the report to the Codex CLI, preview the separate proposal, then approve or reject it. After approval, regenerate affected audio and export again.
 
 Saving global preferences does not silently replace an existing activity's voice. Confirm a complete replacement in its Audio voice options when changing engine/voice/profile. Old recordings remain active until the replacement set passes checks.
 
