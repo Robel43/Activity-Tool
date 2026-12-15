@@ -14,6 +14,8 @@ const {chromium}=require('playwright');
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{window.played=[];const Original=window.Audio;window.Audio=class extends Original{constructor(src){super(src);window.played.push(src);}};});
   await page.goto(base+'/index.html');await page.locator('#start').click();
+  await page.locator('#worldInstruction').click();
+  await page.waitForFunction(()=>window.played.some(name=>name.endsWith('stage_01_instruction.wav')));
   await page.locator('[data-world-question]').click();
   assert.ok((await page.evaluate(()=>played)).some(name=>name.endsWith('node_01_question.wav')));
   await page.locator('[data-world-choice="1"]').click();await page.locator('#worldFeedbackNext').waitFor();
