@@ -101,7 +101,7 @@ class HeyGenVideoTests(unittest.TestCase):
                     {
                         "filename": asset["filename"],
                         "upload_url": "https://bucket.s3.amazonaws.com/file?X-Amz-Signature=test",
-                        "headers": {"Content-Type": "image/png"},
+                        "headers": {"content-type": "image/png", "if-none-match": "*", "x-amz-server-side-encryption": "AES256"},
                     }
                     for asset in plan["assets"]
                 ]
@@ -130,6 +130,45 @@ class HeyGenVideoTests(unittest.TestCase):
         (folder / "assets" / plan["assets"][0]["filename"]).write_bytes(b"changed")
         with self.assertRaises(ValueError):
             heygen_host.service_uploads(core.DATA, folder, opener=fake)
+
+    def test_signed_conditional_headers_are_preserved_and_validated(self):
+        asset = {"content_type": "image/png", "size": 123}
+        headers = {"content-type": "image/png", "if-none-match": "*", "x-amz-server-side-encryption": "AES256"}
+        self.assertEqual(heygen_host.upload_headers(headers, asset), headers)
+        for extra in [{"if-none-match": "other"}, {"content-length": "124"}, {"content-type": "text/plain"}, {"Authorization": "never-forward"}, {"x-amz-bad\r\nAuthorization": "bad"}]:
+            with self.assertRaises(ValueError):
+                heygen_host.upload_headers({**headers, **extra}, asset)
+
+    def test_partial_upload_resumes_without_reuploading_successful_files(self):
+        job = self.prepare()
+        folder = core.DATA / "requests" / job["id"]
+        plan = core.read_json(folder / "plan.json")
+        self.upload_plan(folder, plan)
+        count = 0
+        def interrupted(request, **kwargs):
+            nonlocal count
+            count += 1
+            if count == 3:
+                raise OSError("Synthetic dropped connection")
+            return Response(b"")
+        with self.assertRaises(OSError):
+            heygen_host.service_uploads(core.DATA, folder, opener=interrupted, validate_url=lambda url, **kw: url)
+        retried = []
+        def recovered(request, **kwargs):
+            retried.append(request)
+            return Response(b"")
+        heygen_host.service_uploads(core.DATA, folder, opener=recovered, validate_url=lambda url, **kw: url)
+        self.assertEqual(len(retried), 3)
+        self.assertTrue(core.read_json(folder / "upload-result.json")["ok"])
+        self.assertTrue(all(dict((k.lower(), v) for k, v in req.header_items())["if-none-match"] == "*" for req in retried))
+
+    def test_transfer_errors_do_not_expose_presigned_urls(self):
+        url = "https://bucket.s3.amazonaws.com/a?X-Amz-Signature=private-capability"
+        error = urllib.error.HTTPError(url, 403, "denied", {}, None)
+        message = heygen_host.transfer_error(error)
+        self.assertIn("403", message)
+        self.assertNotIn("private-capability", message)
+        self.assertNotIn(url, message)
 
     def test_upload_manifest_cannot_read_keys_or_forward_credentials(self):
         job = self.prepare()

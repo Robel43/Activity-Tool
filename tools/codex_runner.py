@@ -318,7 +318,11 @@ class Runner:
 
                 try:
                     service_uploads(self.data, folder)
-                except (OSError, ValueError):
+                except (OSError, ValueError) as error:
+                    from tools.heygen_host import transfer_error
+
+                    detail = transfer_error(error)
+                    self.log("HeyGen transfer blocked: " + detail)
                     child.terminate()
                     try:
                         child.wait(10)
@@ -327,7 +331,7 @@ class Runner:
                     drain_thread.join(10)
                     return (
                         "Failed",
-                        "HeyGen image transfer stopped safely. Resume this job after checking the captured images and connection.",
+                        "HeyGen image transfer stopped: " + detail,
                     )
             if (
                 self.stop.wait(0.2)

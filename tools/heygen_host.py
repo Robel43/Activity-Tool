@@ -7,6 +7,7 @@ import re
 import socket
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -81,6 +82,48 @@ def _open(request, timeout=60):
     return urllib.request.build_opener(MediaRedirect()).open(request, timeout=timeout)
 
 
+def upload_headers(headers, asset):
+    """Preserve HeyGen's signed conditional headers without forwarding credentials."""
+    allowed = {"content-type", "content-length", "if-none-match"}
+    if not isinstance(headers, dict):
+        raise ValueError("Invalid HeyGen upload headers.")
+    for key, value in headers.items():
+        if (
+            not isinstance(key, str)
+            or not re.fullmatch(r"[A-Za-z0-9-]+", key)
+            or not isinstance(value, str)
+            or "\n" in value
+            or "\r" in value
+            or (key.lower() not in allowed and not key.lower().startswith("x-amz-"))
+        ):
+            raise ValueError("Unsupported upload headers; credentials are never forwarded.")
+        name = key.lower()
+        if name == "if-none-match" and value != "*":
+            raise ValueError("Unsupported conditional upload header.")
+        if name == "content-type" and value.lower() != asset["content_type"]:
+            raise ValueError("Upload content type does not match the captured image.")
+        if name == "content-length" and value != str(asset["size"]):
+            raise ValueError("Upload content length does not match the captured image.")
+    return headers
+
+
+def transfer_error(error):
+    """Explain errors without exposing presigned URLs or credentials in logs/UI."""
+    if isinstance(error, urllib.error.HTTPError):
+        if error.code in (401, 403):
+            return "HeyGen image storage rejected the upload (HTTP " + str(error.code) + "). The signed upload may have expired."
+        if error.code == 412:
+            return "HeyGen reports this upload destination already exists (HTTP 412). Keep the original asset batch; no duplicate video was submitted."
+        return "HeyGen image storage returned HTTP " + str(error.code) + "."
+    if isinstance(error, urllib.error.URLError):
+        return "The runner could not connect to HeyGen image storage. Check the host network connection."
+    if isinstance(error, ValueError):
+        message = str(error)
+        if "http" not in message.lower() and "?" not in message and len(message) <= 200:
+            return message
+    return "The host could not read or transfer the captured HeyGen images."
+
+
 def service_uploads(data, folder, *, opener=_open, validate_url=safe_url):
     """The CLI may request uploads only of the exact captured scene-image bytes."""
     manifest = folder / "upload-plan.json"
@@ -92,6 +135,8 @@ def service_uploads(data, folder, *, opener=_open, validate_url=safe_url):
     plan = trusted_plan(data, folder)
     requested = read(manifest)
     expected = {asset["filename"]: asset for asset in plan["assets"]}
+    receipt_path = Path(data) / "heygen/jobs" / (folder.name + ".uploads.json")
+    receipts = read(receipt_path, {})
     files = requested.get("files", []) if isinstance(requested, dict) else []
     if not isinstance(files, list) or any(not isinstance(f, dict) for f in files):
         raise ValueError("Invalid HeyGen upload manifest.")
@@ -111,21 +156,21 @@ def service_uploads(data, folder, *, opener=_open, validate_url=safe_url):
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != asset["sha256"]:
             raise ValueError("An image changed after the video was queued.")
-        headers = item.get("headers", {})
-        if not isinstance(headers, dict) or any(
-            not isinstance(value, str)
-            or "\n" in value
-            or "\r" in value
-            or (key.lower() != "content-type" and not key.lower().startswith("x-amz-"))
-            for key, value in headers.items()
-        ):
-            raise ValueError("Unsupported upload headers; credentials are never forwarded.")
+        headers = upload_headers(item.get("headers", {}), asset)
+        url = validate_url(item["upload_url"], upload=True)
+        parsed = urllib.parse.urlsplit(url)
+        destination = hashlib.sha256((parsed.netloc + parsed.path).encode()).hexdigest()
+        received = {"sha256": asset["sha256"], "destination": destination}
+        if receipts.get(name) == received:
+            continue
         request = urllib.request.Request(
-            validate_url(item["upload_url"], upload=True), data=raw, headers=headers, method="PUT"
+            url, data=raw, headers=headers, method="PUT"
         )
         with opener(request, timeout=90) as response:
             if not 200 <= response.status < 300:
                 raise ValueError("A HeyGen image upload did not finish.")
+        receipts[name] = received
+        write(receipt_path, receipts)
     write(done, {"ok": True, "files": list(expected)})
 
 
