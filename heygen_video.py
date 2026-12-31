@@ -25,11 +25,15 @@ def presets():
             and len(row.get("sceneIds", [])) == 5
             and all(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(s)) for s in row["sceneIds"])
             and len(set(row.get("sceneIds", []))) == 5
-            and isinstance(row.get("name"), str) and 1 <= len(row["name"]) <= 60
+            and isinstance(row.get("name"), str)
+            and 1 <= len(row["name"]) <= 60
             and len(row.get("variables", [])) == 10
             and len(set(row.get("variables", []))) == 10
             and {f"narration_{i:02}" for i in range(1, 6)} <= set(row["variables"])
-            and all(re.fullmatch(r"(?:narration_0[1-5]|scene_0[2-4]_image_0[1-5])", v) for v in row["variables"])
+            and all(
+                re.fullmatch(r"(?:narration_0[1-5]|scene_0[2-4]_image_0[1-5])", v)
+                for v in row["variables"]
+            )
         ):
             valid.append(row)
     return valid
@@ -42,7 +46,10 @@ def signature(pid, level):
     for i in range(1, len(project.get("Scenes", [])) + 1):
         path = root / "images" / f"scene_{i}.png"
         images.append(hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None)
-    raw = json.dumps([project["Title"], project["Levels"], project.get("VideoScripts", {}).get(level), images], sort_keys=True)
+    raw = json.dumps(
+        [project["Title"], project["Levels"], project.get("VideoScripts", {}).get(level), images],
+        sort_keys=True,
+    )
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -120,7 +127,10 @@ def prepare(pid, body):
                 raise core.UserError("A story image is outdated. Update and approve it first.")
         source = signature(pid, level)
         for prior in jobs(pid):
-            if prior.get("sourceSignature") == source and prior.get("templateId") == preset["templateId"]:
+            if (
+                prior.get("sourceSignature") == source
+                and prior.get("templateId") == preset["templateId"]
+            ):
                 return prior  # A retried click must not buy a duplicate render.
         rid = uuid.uuid4().hex
         folder = core.DATA / "requests" / rid
@@ -133,26 +143,55 @@ def prepare(pid, body):
             refs = scene.get("StoryScenes", [])
             if not slots:
                 continue
-            if not refs or any(not isinstance(n, int) or not 1 <= n <= len(p["Scenes"]) for n in refs):
+            if not refs or any(
+                not isinstance(n, int) or not 1 <= n <= len(p["Scenes"]) for n in refs
+            ):
                 raise core.UserError("Map each teaching scene to the story images it covers.")
-            groups = [refs[j * len(refs) // len(slots):(j + 1) * len(refs) // len(slots)] or [refs[-1]] for j in range(len(slots))]
+            groups = [
+                refs[j * len(refs) // len(slots) : (j + 1) * len(refs) // len(slots)] or [refs[-1]]
+                for j in range(len(slots))
+            ]
             for name, group in zip(slots, groups):
                 filename = name + ".png"
                 path = folder / "assets" / filename
                 _visual(root, group, path)
-                assets.append({"filename": filename, "size": path.stat().st_size,
-                               "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                               "content_type": "image/png", "storyScenes": group})
+                assets.append(
+                    {
+                        "filename": filename,
+                        "size": path.stat().st_size,
+                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                        "content_type": "image/png",
+                        "storyScenes": group,
+                    }
+                )
                 variables[name] = {"type": "image", "filename": filename, "fit": "contain"}
-        plan = {"id": rid, "projectId": pid, "level": level, "templateId": preset["templateId"],
-                "templateName": preset["name"], "sceneIds": preset["sceneIds"], "variables": variables,
-                "assets": assets, "title": p["Title"] + " - " + level + " [Studio " + rid[:12] + "]",
-                "sourceSignature": source, "created": time.time(), "status": "Queued"}
+        plan = {
+            "id": rid,
+            "projectId": pid,
+            "level": level,
+            "templateId": preset["templateId"],
+            "templateName": preset["name"],
+            "sceneIds": preset["sceneIds"],
+            "variables": variables,
+            "assets": assets,
+            "title": p["Title"] + " - " + level + " [Studio " + rid[:12] + "]",
+            "sourceSignature": source,
+            "created": time.time(),
+            "status": "Queued",
+        }
         trusted = core.DATA / "heygen/jobs" / (rid + ".json")
         core.atomic(trusted, plan)
         core.atomic(folder / "plan.json", plan)
-        core.atomic(folder / "request.json", {"Mode": "heygen-render", "RequestId": rid,
-                    "OriginProject": pid, "Title": p["Title"], "Levels": p["Levels"]})
+        core.atomic(
+            folder / "request.json",
+            {
+                "Mode": "heygen-render",
+                "RequestId": rid,
+                "OriginProject": pid,
+                "Title": p["Title"],
+                "Levels": p["Levels"],
+            },
+        )
         shutil.copy2(core.BASE / "companion/heygen-render.md", folder / "VIDEO-GENERATION.md")
         core.atomic(job_path(pid, rid), plan)
         runner_status.enqueue(rid)

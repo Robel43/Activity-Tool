@@ -92,9 +92,10 @@ class RunnerTests(unittest.TestCase):
                 raise PermissionError("Windows reader lock")
             replace(source, target)
 
-        with patch("tools.codex_runner.os.replace", side_effect=locked), patch(
-            "tools.codex_runner.time.sleep"
-        ) as sleep:
+        with (
+            patch("tools.codex_runner.os.replace", side_effect=locked),
+            patch("tools.codex_runner.time.sleep") as sleep,
+        ):
             write(marker, {"time": 2})
         self.assertEqual(read(marker), {"time": 2})
         self.assertEqual(sleep.call_count, 3)
@@ -103,9 +104,10 @@ class RunnerTests(unittest.TestCase):
     def test_marker_permanent_access_denial_is_bounded_and_preserves_old_value(self):
         marker = self.data / "heartbeat"
         write(marker, {"time": 1})
-        with patch("tools.codex_runner.os.replace", side_effect=PermissionError("denied")), patch(
-            "tools.codex_runner.time.sleep"
-        ) as sleep:
+        with (
+            patch("tools.codex_runner.os.replace", side_effect=PermissionError("denied")),
+            patch("tools.codex_runner.time.sleep") as sleep,
+        ):
             with self.assertRaises(PermissionError):
                 write(marker, {"time": 2})
         self.assertEqual(sleep.call_count, 20)

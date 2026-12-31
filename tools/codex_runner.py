@@ -264,7 +264,10 @@ class Runner:
             from tools.heygen_host import connection_ready
 
             if not connection_ready(self.command, child_environment()):
-                return "Failed", "Connect HeyGen to the Codex runner with OAuth, then resume this saved video job. No render was submitted."
+                return (
+                    "Failed",
+                    "Connect HeyGen to the Codex runner with OAuth, then resume this saved video job. No render was submitted.",
+                )
         args = self.command + [
             "exec",
             "-c",
@@ -317,7 +320,10 @@ class Runner:
                     except subprocess.TimeoutExpired:
                         child.kill()
                     drain_thread.join(10)
-                    return "Failed", "HeyGen image transfer stopped safely. Resume this job after checking the captured images and connection."
+                    return (
+                        "Failed",
+                        "HeyGen image transfer stopped safely. Resume this job after checking the captured images and connection.",
+                    )
             if (
                 self.stop.wait(0.2)
                 or (self.data / ".runner-stop").exists()
@@ -337,9 +343,13 @@ class Runner:
                     break
         drain_thread.join(10)
         message = (output.get("stdout", "") + output.get("stderr", "")).lower()
-        if not is_video and child.returncode != 0 and re.search(
-            r"usage.?limit|rate.?limit|quota (?:exceeded|exhausted)|insufficient quota|credits exhausted",
-            message,
+        if (
+            not is_video
+            and child.returncode != 0
+            and re.search(
+                r"usage.?limit|rate.?limit|quota (?:exceeded|exhausted)|insufficient quota|credits exhausted",
+                message,
+            )
         ):
             return "Usage limit", "Subscription usage limit reached. Runner is cooling down."
         if is_video:
@@ -348,7 +358,10 @@ class Runner:
             try:
                 return finish(self.data, folder)
             except (OSError, ValueError):
-                return "Failed", "HeyGen download needs attention. Resume this saved video job; do not create another render."
+                return (
+                    "Failed",
+                    "HeyGen download needs attention. Resume this saved video job; do not create another render.",
+                )
         ready = folder / "results/ready.json"
         if read(folder / "request.json", {}).get("Mode") == "titles":
             validation = subprocess.run(
@@ -430,7 +443,9 @@ class Runner:
                         "Sign in to Codex with ChatGPT before running. API-key authentication is refused.",
                     )
                 else:
-                    attempts = 1 if read(folder / "request.json", {}).get("Mode") == "heygen-render" else 2
+                    attempts = (
+                        1 if read(folder / "request.json", {}).get("Mode") == "heygen-render" else 2
+                    )
                     for attempt in range(attempts):
                         try:
                             state, reason = self.execute(folder, token)

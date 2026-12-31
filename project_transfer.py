@@ -311,7 +311,9 @@ def import_projects(archive):
                         record["projectId"] = pid
                         if record.get("status") != "Ready":
                             record["status"] = "Needs attention"
-                            record["message"] = "This unfinished video job belongs to the original PC. Its activity content was transferred."
+                            record["message"] = (
+                                "This unfinished video job belongs to the original PC. Its activity content was transferred."
+                            )
                         core.atomic(video, record)
                     prepared.append((pid, base))
                 with core.LOCK:

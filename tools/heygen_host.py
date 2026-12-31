@@ -3,9 +3,9 @@
 import hashlib
 import ipaddress
 import json
-import subprocess
 import re
 import socket
+import subprocess
 import time
 import urllib.parse
 import urllib.request
@@ -18,12 +18,20 @@ MAX_VIDEO = 512 * 1024 * 1024
 
 def connection_ready(command, env):
     try:
-        result = subprocess.run(command + ["mcp", "list", "--json"], env=env,
-                                capture_output=True, text=True, encoding="utf-8",
-                                errors="replace", timeout=30)
+        result = subprocess.run(
+            command + ["mcp", "list", "--json"],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
         return result.returncode == 0 and any(
-            row.get("enabled") and row.get("auth_status") == "o_auth"
-            and row.get("transport", {}).get("url", "").rstrip("/") == "https://mcp.heygen.com/mcp/v1"
+            row.get("enabled")
+            and row.get("auth_status") == "o_auth"
+            and row.get("transport", {}).get("url", "").rstrip("/")
+            == "https://mcp.heygen.com/mcp/v1"
             for row in json.loads(result.stdout)
         )
     except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -32,7 +40,11 @@ def connection_ready(command, env):
 
 def trusted_plan(data, folder):
     plan = read(Path(data) / "heygen/jobs" / (folder.name + ".json"))
-    if not plan or plan.get("id") != folder.name or not re.fullmatch(r"[a-f0-9]{32}", plan.get("projectId", "")):
+    if (
+        not plan
+        or plan.get("id") != folder.name
+        or not re.fullmatch(r"[a-f0-9]{32}", plan.get("projectId", ""))
+    ):
         raise ValueError("Video job has no trusted plan. Start a fresh job from the Video page.")
     return plan
 
@@ -41,9 +53,14 @@ def safe_url(url, *, upload=False, resolve=socket.getaddrinfo):
     parts = urllib.parse.urlsplit(url)
     host = (parts.hostname or "").lower()
     if (
-        parts.scheme != "https" or parts.username or parts.password
-        or parts.port not in (None, 443) or parts.fragment
-        or not any(host.endswith("." + domain) for domain in ("heygen.ai", "heygen.com", "amazonaws.com"))
+        parts.scheme != "https"
+        or parts.username
+        or parts.password
+        or parts.port not in (None, 443)
+        or parts.fragment
+        or not any(
+            host.endswith("." + domain) for domain in ("heygen.ai", "heygen.com", "amazonaws.com")
+        )
     ):
         raise ValueError("HeyGen returned an unsupported media address.")
     if upload and not parts.query:
@@ -96,13 +113,16 @@ def service_uploads(data, folder, *, opener=_open, validate_url=safe_url):
             raise ValueError("An image changed after the video was queued.")
         headers = item.get("headers", {})
         if not isinstance(headers, dict) or any(
-            not isinstance(value, str) or "\n" in value or "\r" in value
+            not isinstance(value, str)
+            or "\n" in value
+            or "\r" in value
             or (key.lower() != "content-type" and not key.lower().startswith("x-amz-"))
             for key, value in headers.items()
         ):
             raise ValueError("Unsupported upload headers; credentials are never forwarded.")
-        request = urllib.request.Request(validate_url(item["upload_url"], upload=True),
-                                         data=raw, headers=headers, method="PUT")
+        request = urllib.request.Request(
+            validate_url(item["upload_url"], upload=True), data=raw, headers=headers, method="PUT"
+        )
         with opener(request, timeout=90) as response:
             if not 200 <= response.status < 300:
                 raise ValueError("A HeyGen image upload did not finish.")
@@ -116,10 +136,16 @@ def finish(data, folder, *, opener=_open, validate_url=safe_url):
     remote = read(folder / "results/remote.json", {})
     video_id = remote.get("video_id", "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", video_id):
-        return "Failed", "No confirmed HeyGen video ID. Resume this job to recover; do not submit a duplicate."
+        return (
+            "Failed",
+            "No confirmed HeyGen video ID. Resume this job to recover; do not submit a duplicate.",
+        )
     record = {**plan, "remoteVideoId": video_id}
     if remote.get("status") != "completed":
-        record.update(status="Needs attention", message="The saved HeyGen render is unfinished. Resume checks to continue this same video.")
+        record.update(
+            status="Needs attention",
+            message="The saved HeyGen render is unfinished. Resume checks to continue this same video.",
+        )
         write(record_path, record)
         return "Failed", record["message"]
     path = record_path.with_suffix(".mp4")
@@ -141,7 +167,9 @@ def finish(data, folder, *, opener=_open, validate_url=safe_url):
         if total < 32 or header[4:8] != b"ftyp":
             raise ValueError("HeyGen did not return an MP4 video.")
         temp.replace(path)
-        record.update(status="Ready", completed=time.time(), bytes=total, message="Video is ready to review.")
+        record.update(
+            status="Ready", completed=time.time(), bytes=total, message="Video is ready to review."
+        )
         write(record_path, record)
         return "Finished", "HeyGen video downloaded. Review it on the Activity Video page."
     finally:
