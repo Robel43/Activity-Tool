@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -113,6 +114,24 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(sleep.call_count, 20)
         self.assertEqual(read(marker), {"time": 1})
         self.assertEqual(list(self.data.glob("heartbeat.*.tmp")), [])
+
+    def test_direct_script_can_import_video_helpers_from_another_directory(self):
+        script = Path(__file__).resolve().parents[1] / "tools/codex_runner.py"
+        code = (
+            "import runpy; "
+            f"runpy.run_path({str(script)!r}, run_name='runner_startup_test'); "
+            "from tools.heygen_host import connection_ready; print('host helpers ready')"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code],
+            cwd=self.data,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("host helpers ready", result.stdout)
 
     def test_api_login_is_refused(self):
         self.mode("api")

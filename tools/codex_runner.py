@@ -14,6 +14,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+# Direct launch sets sys.path[0] to tools/, while the host helpers use package imports.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 
 def read(path, default=None):
     """Read a marker, tolerating an interrupted external writer."""
