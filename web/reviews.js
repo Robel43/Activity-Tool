@@ -3,7 +3,8 @@ function reviewUrl(pid,rid=''){return '#/review/'+pid+(rid?'/'+rid:'');}
 function reviewImageUrl(file){return '/api/projects/'+S.snap.id+'/reviews/'+S.reviewDraft.id+'/images/'+file;}
 async function openReview(pid,rid=''){
  await saveReviewIfNeeded();await saveProject(true);if(S.dirty)throw Error('Save your latest Activity edits first.');const navigation=++S.navigation;
- const [snap,history,record]=await Promise.all([api('/api/projects/'+pid),api('/api/projects/'+pid+'/reviews'),rid?api('/api/projects/'+pid+'/reviews/'+rid):Promise.resolve(null)]);
+ const main=document.getElementById('main');if(main)main.innerHTML='<section class="loading" role="status"><h2>Opening review…</h2></section>';
+ const [snap,history,record]=await Promise.all([api('/api/projects/'+pid+'/editor'),api('/api/projects/'+pid+'/reviews'),rid?api('/api/projects/'+pid+'/reviews/'+rid):Promise.resolve(null)]);
  if(S.navigation!==navigation)return;S.snap=snap;S.base=cloneWorkspace(snap.project);S.reviewHistory=history;S.reviewDraft=record||{id:null,pid,issues:'',areas:['exercise'],redesign:false,attachments:[],status:'Draft',revision:0};S.reviewDirty=false;S.reviewEdit=0;S.remote=null;S.view='review';S.error='';render();
 }
 function reviewSearchText(value){return String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase();}

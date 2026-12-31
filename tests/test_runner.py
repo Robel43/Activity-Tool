@@ -79,6 +79,39 @@ class RunnerTests(unittest.TestCase):
         release(self.folder, tokens[0])  # An old owner cannot release the replacement.
         self.assertTrue((self.folder / ".runner-claim").exists())
 
+    def test_marker_retries_windows_reader_lock_without_losing_previous_value(self):
+        marker = self.data / "heartbeat"
+        write(marker, {"time": 1})
+        replace = os.replace
+        attempts = []
+
+        def locked(source, target):
+            attempts.append(target)
+            if len(attempts) <= 3:
+                self.assertEqual(read(marker), {"time": 1})
+                raise PermissionError("Windows reader lock")
+            replace(source, target)
+
+        with patch("tools.codex_runner.os.replace", side_effect=locked), patch(
+            "tools.codex_runner.time.sleep"
+        ) as sleep:
+            write(marker, {"time": 2})
+        self.assertEqual(read(marker), {"time": 2})
+        self.assertEqual(sleep.call_count, 3)
+        self.assertEqual(list(self.data.glob("heartbeat.*.tmp")), [])
+
+    def test_marker_permanent_access_denial_is_bounded_and_preserves_old_value(self):
+        marker = self.data / "heartbeat"
+        write(marker, {"time": 1})
+        with patch("tools.codex_runner.os.replace", side_effect=PermissionError("denied")), patch(
+            "tools.codex_runner.time.sleep"
+        ) as sleep:
+            with self.assertRaises(PermissionError):
+                write(marker, {"time": 2})
+        self.assertEqual(sleep.call_count, 20)
+        self.assertEqual(read(marker), {"time": 1})
+        self.assertEqual(list(self.data.glob("heartbeat.*.tmp")), [])
+
     def test_api_login_is_refused(self):
         self.mode("api")
         queue_request(self.folder)

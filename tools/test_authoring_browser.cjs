@@ -21,12 +21,30 @@ function assert(value,message){if(!value)throw Error(message);}
     let ready=false;
     for(let i=0;i<100;i++){try{if((await fetch(base+'/healthz')).ok){ready=true;break;}}catch{} await new Promise(r=>setTimeout(r,100));}
     assert(ready,'Isolated authoring server did not start');
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base+'/#/reviews');
     await page.getByLabel('Search activities to review').fill('browser test');
     await page.getByRole('link',{name:/Browser test activity/}).waitFor();
+    const reviewLink=page.getByRole('link',{name:/Browser test activity/});
+    const reviewHref=await reviewLink.getAttribute('href');
+    const projectRequests=[];
+    page.on('request',request=>{if(request.url().includes('/api/projects/'+id))projectRequests.push(new URL(request.url()).pathname);});
+    await page.route('**/api/projects/'+id+'/editor',async route=>{await new Promise(resolve=>setTimeout(resolve,250));await route.continue();});
+    await reviewLink.click();
+    await page.getByRole('heading',{name:'Opening review…'}).waitFor();
+    await page.getByRole('heading',{name:'What needs fixing?'}).waitFor();
+    assert(!projectRequests.includes('/api/projects/'+id),'Opening a review performed full media checks');
+    const reviewTab=await browser.newPage();
+    await reviewTab.goto(base+'/'+reviewHref);
+    await reviewTab.getByRole('heading',{name:'What needs fixing?'}).waitFor();
+    assert(new URL(reviewTab.url()).hash===reviewHref,'New tab lost the selected review route');
+    assert(await page.getByRole('heading',{name:'What needs fixing?'}).isVisible(),'New tab changed the original tab');
+    await reviewTab.reload();
+    await reviewTab.getByRole('heading',{name:'What needs fixing?'}).waitFor();
+    await reviewTab.close();
+    if(process.argv.includes('--navigation-only')){assert(errors.length===0,'Browser errors: '+errors.join('; '));console.log('Review click, lightweight loading, new tab, reload and tab independence passed.');return;}
     await page.goto(base+'/#/activity/'+id+'/finish');
     await page.getByRole('heading',{name:'Version history'}).waitFor();
     await page.getByRole('button',{name:'Show saved versions'}).click();

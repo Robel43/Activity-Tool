@@ -45,6 +45,11 @@ from game_rules import LAYOUTS
 from image_assets import cached_image, preview_manifest
 
 ROUTES = [
+    Route("GET", "/api/heygen/templates", "heygen_templates"),
+    Route("GET", "/api/projects/([a-f0-9]{32})/heygen", "heygen_jobs"),
+    Route("POST", "/api/projects/([a-f0-9]{32})/heygen", "heygen_create"),
+    Route("POST", "/api/projects/([a-f0-9]{32})/heygen/([a-f0-9]{32})/resume", "heygen_resume"),
+    Route("GET", "/api/projects/([a-f0-9]{32})/heygen/([a-f0-9]{32})/video", "heygen_download"),
     Route(
         "GET",
         "/project/([a-f0-9]{32})/review/([a-f0-9]{32})/preview/(story|exercise)/index.html",
@@ -182,7 +187,7 @@ def watch_requests(stop):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ActivityStudioWeb/1.23"
+    server_version = "ActivityStudioWeb/1.24"
 
     def log_message(self, *args):
         LOGGER.info(
@@ -431,7 +436,7 @@ class Handler(BaseHTTPRequestHandler):
                 "requests": requests_list(),
                 "queue": QUEUE.public(),
                 "localVoice": local_tts.availability(),
-                "version": "Web 1.23",
+                "version": "Web 1.24",
             }
         )
 
@@ -808,8 +813,33 @@ class Handler(BaseHTTPRequestHandler):
         if action == "export":
             return self.json(exporter.make_export(pid, bool(body.get("draft"))))
 
+    def heygen_templates(self, m, body, raw):
+        import heygen_video
+
+        return self.json({"templates": heygen_video.presets()})
+
+    def heygen_jobs(self, m, body, raw):
+        import heygen_video
+
+        return self.json({"jobs": heygen_video.jobs(m[1])})
+
+    def heygen_create(self, m, body, raw):
+        import heygen_video
+
+        return self.json(heygen_video.prepare(m[1], body))
+
+    def heygen_resume(self, m, body, raw):
+        import heygen_video
+
+        return self.json(heygen_video.resume(m[1], m[2]))
+
+    def heygen_download(self, m, body, raw):
+        import heygen_video
+
+        return self.file(heygen_video.video_file(m[1], m[2]))
+
     def health(self, m, body, raw):
-        return self.json({"status": "ok", "version": "Web 1.23"})
+        return self.json({"status": "ok", "version": "Web 1.24"})
 
     def backup_create(self, m, body, raw):
         return self.json(data_backup.create(QUEUE))

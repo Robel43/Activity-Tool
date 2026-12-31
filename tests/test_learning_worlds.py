@@ -1,3 +1,4 @@
+import base64
 import copy
 import json
 import threading
@@ -14,6 +15,24 @@ from tests.test_studio import core, exporter, fixture_image, project, ready_proj
 
 
 class LearningWorldTests(unittest.TestCase):
+    def test_feedback_sounds_are_embedded_only_in_exercise_html(self):
+        p = project()
+        expected = {
+            key: "data:audio/mpeg;base64,"
+            + (core.BASE / "templates/audio" / (key + ".b64")).read_text().strip()
+            for key in ("correct", "wrong")
+        }
+        for lower in (True, False):
+            exercise = exporter.player(p, "exercise", lower=lower)
+            for key, uri in expected.items():
+                self.assertIn(uri, exercise)
+                self.assertGreater(len(base64.b64decode(uri.split(",", 1)[1])), 10000)
+            self.assertIn("playFeedbackAudio", exercise)
+        story = exporter.player(p, "story")
+        self.assertNotIn("data:audio/mpeg;base64,", story)
+        self.assertNotIn("function playFeedbackAudio(correct,narrate", story)
+        self.assertFalse(any(c["Name"].endswith(".mp3") for c in core.clips(p)))
+
     def test_lower_only_audio_excludes_upper_teaching(self):
         p = project()
         p["Levels"] = "Lower Level"

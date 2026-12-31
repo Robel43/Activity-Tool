@@ -87,6 +87,11 @@ def player(p, mode, root=None, lower=None, image_files=None):
         for n in range(1, len(p["Scenes"]) + 1)
     ]
     if mode != "story":
+        data["FeedbackSounds"] = {
+            key: "data:audio/mpeg;base64,"
+            + (BASE / "templates/audio" / (key + ".b64")).read_text(encoding="ascii").strip()
+            for key in ("correct", "wrong")
+        }
         data["Stages"] = exercise_data(p, lower)
     for q in data["Questions"]:
         q["CorrectFeedback"] = story_feedback(q, True)
@@ -116,7 +121,9 @@ def player(p, mode, root=None, lower=None, image_files=None):
     if mode != "story":
         text = text.replace(
             "__GAME_SCRIPT__",
-            (BASE / "templates/ExerciseExtras.js").read_text(encoding="utf-8")
+            (BASE / "templates/ExerciseFeedback.js").read_text(encoding="utf-8")
+            + "\n"
+            + (BASE / "templates/ExerciseExtras.js").read_text(encoding="utf-8")
             + "\n"
             + (BASE / "templates/ExerciseWorlds.js").read_text(encoding="utf-8")
             + "\n"
@@ -628,6 +635,9 @@ def make_export(pid, draft=False, _reserved_token=None, *, expected_source=None)
                         "\n".join(lines) + "\n\nCONNECTED INTERACTIONS\n" + rise_text(p),
                         encoding="utf-8",
                     )
+            import heygen_video
+
+            heygen_video.export_videos(pid, folder)
             (folder / "Answer sheet.txt").write_text(answers(p), encoding="utf-8")
         (folder / "CHECKS.txt").write_text(
             (

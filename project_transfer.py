@@ -23,6 +23,8 @@ def allowed(name):
     parts = PurePosixPath(name).parts
     if name in ("activity.json", "meta.json", "qa.json"):
         return True
+    if len(parts) == 2 and parts[0] == "videos":
+        return bool(re.fullmatch("[a-f0-9]{32}\\.(mp4|json)", parts[1]))
     if len(parts) == 2 and parts[0] == "images":
         return bool(re.fullmatch("scene_[1-6]\\.(png|jpg|jpeg|webp)", parts[1]))
     if len(parts) == 2 and parts[0] == "history":
@@ -304,6 +306,13 @@ def import_projects(archive):
                         record = clean_review(core.read_json(review))
                         record["pid"] = pid
                         core.atomic(review, record)
+                    for video in (base / "videos").glob("*.json"):
+                        record = core.read_json(video)
+                        record["projectId"] = pid
+                        if record.get("status") != "Ready":
+                            record["status"] = "Needs attention"
+                            record["message"] = "This unfinished video job belongs to the original PC. Its activity content was transferred."
+                        core.atomic(video, record)
                     prepared.append((pid, base))
                 with core.LOCK:
                     for pid, base in prepared:

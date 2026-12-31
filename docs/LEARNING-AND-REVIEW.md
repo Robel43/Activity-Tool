@@ -82,3 +82,10 @@ python -m unittest discover
 node --test tests/*.test.cjs
 node tools/test_learning_worlds.cjs
 ```
+
+
+## Exercise feedback sounds
+
+Exercise previews and new HTML/SCORM exports embed the supplied success chime and wrong-answer buzzer. The sound effect must finish before spoken feedback begins; the order is based on the audio ended event, not a fixed delay. Branching keeps choice narration first, followed by the effect and then the spoken feedback. Stop, retry and navigation cancel pending speech. Listen again replays the same sequence.
+
+No narration regeneration is needed. Re-export older activity packages to include the sounds; previously downloaded HTML is not changed. Story HTML is unaffected. If a browser blocks playback, the learner can tap Listen again.

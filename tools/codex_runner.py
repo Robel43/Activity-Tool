@@ -24,12 +24,19 @@ def read(path, default=None):
 
 
 def write(path, value):
-    """Publish a marker atomically in the same directory."""
+    """Publish atomically, tolerating brief Windows/Docker reader locks."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
         temp.write_text(json.dumps(value, indent=2), encoding="utf-8")
-        os.replace(temp, path)
+        for attempt in range(21):
+            try:
+                os.replace(temp, path)
+                break
+            except PermissionError:
+                if attempt == 20:
+                    raise
+                time.sleep(0.1)
     finally:
         temp.unlink(missing_ok=True)
 
@@ -65,7 +72,7 @@ def child_environment():
         name: os.environ[name]
         for name in os.environ
         if not (
-            ("OPENAI" in name.upper() or "CODEX" in name.upper())
+            ("OPENAI" in name.upper() or "CODEX" in name.upper() or "HEYGEN" in name.upper())
             and any(word in name.upper() for word in ("KEY", "TOKEN", "COOKIE", "SECRET"))
         )
     }
@@ -209,6 +216,10 @@ class Runner:
                 "Write results/titles.json, correct validation errors and run python validate_titles.py --request . --finish. "
                 "Do not generate activities, images or audio. Never read credentials or use API billing."
             )
+        if read(folder / "request.json", {}).get("Mode") == "heygen-render":
+            from tools.heygen_host import prompt
+
+            return prompt(folder)
         try:
             with urllib.request.urlopen(
                 f"http://127.0.0.1:{self.port}/api/state", timeout=3
@@ -248,6 +259,12 @@ class Runner:
 
     def execute(self, folder, token):
         """Invoke Codex in the request sandbox and maintain liveness while it runs."""
+        is_video = read(folder / "request.json", {}).get("Mode") == "heygen-render"
+        if is_video:
+            from tools.heygen_host import connection_ready
+
+            if not connection_ready(self.command, child_environment()):
+                return "Failed", "Connect HeyGen to the Codex runner with OAuth, then resume this saved video job. No render was submitted."
         args = self.command + [
             "exec",
             "-c",
@@ -288,6 +305,19 @@ class Runner:
         started = time.monotonic()
         while child.poll() is None:
             write(folder / ".runner-heartbeat", {"time": time.time()})
+            if is_video:
+                from tools.heygen_host import service_uploads
+
+                try:
+                    service_uploads(self.data, folder)
+                except (OSError, ValueError):
+                    child.terminate()
+                    try:
+                        child.wait(10)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                    drain_thread.join(10)
+                    return "Failed", "HeyGen image transfer stopped safely. Resume this job after checking the captured images and connection."
             if (
                 self.stop.wait(0.2)
                 or (self.data / ".runner-stop").exists()
@@ -307,11 +337,18 @@ class Runner:
                     break
         drain_thread.join(10)
         message = (output.get("stdout", "") + output.get("stderr", "")).lower()
-        if child.returncode != 0 and re.search(
+        if not is_video and child.returncode != 0 and re.search(
             r"usage.?limit|rate.?limit|quota (?:exceeded|exhausted)|insufficient quota|credits exhausted",
             message,
         ):
             return "Usage limit", "Subscription usage limit reached. Runner is cooling down."
+        if is_video:
+            from tools.heygen_host import finish
+
+            try:
+                return finish(self.data, folder)
+            except (OSError, ValueError):
+                return "Failed", "HeyGen download needs attention. Resume this saved video job; do not create another render."
         ready = folder / "results/ready.json"
         if read(folder / "request.json", {}).get("Mode") == "titles":
             validation = subprocess.run(
@@ -393,7 +430,8 @@ class Runner:
                         "Sign in to Codex with ChatGPT before running. API-key authentication is refused.",
                     )
                 else:
-                    for attempt in range(2):
+                    attempts = 1 if read(folder / "request.json", {}).get("Mode") == "heygen-render" else 2
+                    for attempt in range(attempts):
                         try:
                             state, reason = self.execute(folder, token)
                         except OSError:

@@ -57,10 +57,11 @@ function showBranchFeedback(s,choice,index,base){
  const close=()=>{stopAudio();feedbackDialog.close();feedbackDialog.classList.remove('world-feedback');};
  const retry=()=>{close();world.selected=-1;renderWorld(s);document.querySelector('[data-world-choice]')?.focus();};
  document.getElementById('worldFeedbackNext').onclick=()=>{if(!correct)return retry();close();if(world.node===s.Items.length-1){advance();return;}world.node++;world.selected=-1;renderWorld(s);document.querySelector('[data-world-choice]')?.focus();};
- document.getElementById('worldFeedbackListen').onclick=e=>playWorldAudio([base+'_feedback_'+id(index)],e.currentTarget);
+ const replay=()=>playFeedbackAudio(correct,()=>playWorldAudio([base+'_feedback_'+id(index)],document.getElementById('worldFeedbackListen')));
+ document.getElementById('worldFeedbackListen').onclick=replay;
  feedbackDialog.oncancel=e=>{e.preventDefault();retry();};feedbackDialog.onclose=stopAudio;
  feedbackDialog.onkeydown=e=>trapWorldDialog(e);
- if(!feedbackDialog.open)feedbackDialog.showModal();document.getElementById('worldFeedbackNext').focus();playWorldAudio([base+'_feedback_'+id(index)],document.getElementById('worldFeedbackListen'));
+ if(!feedbackDialog.open)feedbackDialog.showModal();document.getElementById('worldFeedbackNext').focus();replay();
 }
 function trapWorldDialog(event){if(event.key!=='Tab')return;const buttons=[...feedbackDialog.querySelectorAll('button:not(:disabled)')];if(event.shiftKey&&document.activeElement===buttons[0]){event.preventDefault();buttons.at(-1).focus();}else if(!event.shiftKey&&document.activeElement===buttons.at(-1)){event.preventDefault();buttons[0].focus();}}
 function browserGoal(s){return s.Targets.find(title=>!world.goals.has(title));}
@@ -71,11 +72,11 @@ function browserWorld(s){
 function worldHint(s){good=false;feedback=s.RetryFeedback;showFeedback();}
 function bindBrowserWorld(s){
  document.querySelectorAll('[data-page-tab]').forEach(b=>b.onclick=()=>{world.page=+b.dataset.pageTab;world.bookmarks=false;renderWorld(s);});
- document.querySelector('[data-bookmark-save]').onclick=()=>{if(!Number.isInteger(world.page))return;world.saved.add(world.page);if(s.Items[world.page].Text===browserGoal(s))awardSkill('stage:'+stage+':page:'+world.page+':save');renderWorld(s);};
+ document.querySelector('[data-bookmark-save]').onclick=()=>{if(!Number.isInteger(world.page))return;world.saved.add(world.page);const awarded=s.Items[world.page].Text===browserGoal(s)&&awardSkill('stage:'+stage+':page:'+world.page+':save');renderWorld(s);if(awarded)playFeedbackAudio(true);};
  document.querySelector('[data-bookmarks-open]').onclick=()=>{world.bookmarks=true;renderWorld(s);};
  document.querySelector('[data-page-leave]')?.addEventListener('click',()=>{world.page=null;world.left=true;renderWorld(s);});
  document.querySelector('[data-page-audio]')?.addEventListener('click',e=>playWorldAudio([prefix()+'_item_'+id(world.page),prefix()+'_page_'+id(world.page)],e.currentTarget));
- document.querySelectorAll('[data-page-open]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pageOpen;if(!world.left||s.Items[i].Text!==browserGoal(s)){worldHint(s);return;}world.page=i;world.bookmarks=false;world.goals.add(s.Items[i].Text);awardSkill('stage:'+stage+':page:'+i+':find');if(!browserGoal(s)){pass(false);good=true;feedback=s.CorrectFeedback;renderWorld(s);showFeedback();}else{world.left=false;renderWorld(s);}});
+ document.querySelectorAll('[data-page-open]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pageOpen;if(!world.left||s.Items[i].Text!==browserGoal(s)){worldHint(s);return;}world.page=i;world.bookmarks=false;world.goals.add(s.Items[i].Text);awardSkill('stage:'+stage+':page:'+i+':find');if(!browserGoal(s)){pass(false);good=true;feedback=s.CorrectFeedback;renderWorld(s);showFeedback();}else{world.left=false;renderWorld(s);playFeedbackAudio(true);}});
 }
 function allocationWorld(s){
  const amount=i=>Math.round(Number(s.Items[i].Target)*100),total=j=>Object.entries(world.placed).filter(([,pot])=>pot===j).reduce((sum,[i])=>sum+amount(+i),0)/100;

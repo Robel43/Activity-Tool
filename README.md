@@ -1,6 +1,6 @@
 # Activity Studio
 
-**Activity Studio Web 1.23** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
+**Activity Studio Web 1.24** is a browser-based workspace for authoring practical life-skills learning activities. Educators can build connected stories, interactive exercises, narration, worksheets and presenter video scripts, then review and export them for learners.
 
 The learning content is designed for adults who benefit from clear language, short instructions, readable layouts and audio support, including people with intellectual disabilities. Educator review remains essential before sharing an activity.
 
@@ -297,3 +297,8 @@ Bug reports should include the app version, operating system, affected screen, r
 ## Licence
 
 Application source is available under the [MIT licence](LICENSE). Third-party dependencies and downloaded AI models retain their own licences. The locally installed axe-core assets include their MPL-2.0 licence.
+
+
+## HeyGen video generation
+
+The Video script page can queue a 1080p presenter video using a private HeyGen template, the selected level’s saved narration and approved story images. Generation uses the host Codex runner’s HeyGen OAuth connection and the account’s plan credits. Review, download and export current completed videos from the same activity. Personal template IDs and sign-ins stay outside the source repository. [Setup, recovery and verification](docs/HEYGEN-VIDEO.md).

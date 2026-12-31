@@ -63,3 +63,5 @@ dialog{background:var(--surface);color:var(--ink);border-color:var(--line);borde
 .sidebar .navbtn.active:hover{background:var(--soft);color:var(--green)}.tabs a.tab.active:hover{background:var(--soft);color:var(--green)}
 
 .crumb strong{color:var(--muted)}
+
+.heygen-panel{margin-bottom:24px}.heygen-panel .field{min-width:min(100%,240px);flex:1}.heygen-panel .row{align-items:center}.heygen-job{padding:18px 0;border-top:1px solid var(--line)}.heygen-jobs{margin-top:16px}.heygen-preview{display:block;width:100%;max-width:720px;aspect-ratio:16/9;background:#111;border-radius:12px}.heygen-panel .row>button{flex-shrink:0}@media(max-width:600px){.heygen-panel .row{align-items:stretch;flex-direction:column}.heygen-panel .field{min-width:0;width:100%}}

@@ -74,7 +74,7 @@ feedbackDialog.classList.toggle('is-good',good);feedbackDialog.innerHTML=`<div c
 feedbackDialog.onkeydown=e=>{if(e.key!=='Tab')return;const buttons=[...feedbackDialog.querySelectorAll('button:not(:disabled)')],first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}};
 feedbackDialog.oncancel=e=>{e.preventDefault();closeFeedback();};feedbackDialog.onclose=stopAudio;
 document.getElementById('feedbackClose').onclick=()=>closeFeedback();document.getElementById('feedbackStop').onclick=stopAudio;
-const replay=()=>{document.getElementById('feedbackAudioStatus').hidden=true;speak([prefix()+(good?'_correct':'_retry')],document.getElementById('feedbackText'),document.getElementById('feedbackReplay'));};document.getElementById('feedbackReplay').onclick=replay;
+const replay=()=>{document.getElementById('feedbackAudioStatus').hidden=true;const correct=good;playFeedbackAudio(correct,()=>speak([prefix()+(correct?'_correct':'_retry')],document.getElementById('feedbackText'),document.getElementById('feedbackReplay')));};document.getElementById('feedbackReplay').onclick=replay;
 document.getElementById('feedbackContinue').onclick=()=>{closeFeedback(false);if(good){if(nextCard){nextTask();}else advance();}else{const target=document.getElementById('check')||document.getElementById('stageTitle');target?.focus({preventScroll:true});}};
 if(!feedbackDialog.open)feedbackDialog.showModal();document.getElementById('feedbackContinue').focus({preventScroll:true});replay();}
 function invalidate(){feedback='';good=false;}

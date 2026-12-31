@@ -103,6 +103,7 @@ async function pollWorkspace(){
     if(S.snap?.id===pid&&S.tab==='audio'&&!S.snap.checksPending){renderJob();await pollAudioQA(pid);}
    }
   }
+  if(S.view==='project'&&S.tab==='video')await pollHeygenVideo();
   if(S.view==='review')await pollReview();
   if(S.view==='titles')await pollTitles();
   if(['home','requests','reviews'].includes(S.view)&&!S.actionBusy&&!$('#modal').open){const view=S.view,previous=JSON.stringify([S.state.projects,S.state.requests]);await refresh();if(S.view===view&&previous!==JSON.stringify([S.state.projects,S.state.requests]))render();}

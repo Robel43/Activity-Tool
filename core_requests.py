@@ -261,6 +261,12 @@ def request_info(rid):
         if host
         else "the extracted request folder containing request.json"
     )
+    if r.get("Mode") == "heygen-render":
+        from tools.heygen_host import prompt as video_prompt
+
+        return {"id": rid, "brief": r, "folder": folder, "prompt": video_prompt(folder),
+                "chatgpt": "Use the connected Codex runner to generate this HeyGen video.",
+                "ready": False, "imported": None}
     if r.get("Mode") == "titles":
         return title_generator.request_info(rid, r)
     prompt = f"Use the Activity companion workflow. Request folder: {folder}\nRead request.json and .agents/skills/activity-companion/SKILL.md, generate the Activity content and realistic consistent landscape images using my signed-in subscription, and run the included validate_activity.py with --request <request folder> --finish. Keep all results in this request folder. Do not use OpenAI API keys, account tokens, browser cookies or API billing. Do not generate audio or launch apps. If image generation is limited, preserve completed work and report missing images. Return after ready.json is created."
