@@ -116,8 +116,13 @@ def prepare(pid, body):
         preset = next((r for r in presets() if r["templateId"] == body.get("templateId")), None)
         if level not in selected_levels(p) or preset is None:
             raise core.UserError("Choose an available video level and HeyGen template.")
-        errors = video_errors(p, required=True)
         script = p.get("VideoScripts", {}).get(level, {})
+        selected = {
+            **p,
+            "Levels": "Lower Level" if level == "LowerLevel" else "Level 1",
+            "VideoScripts": {level: script},
+        }
+        errors = video_errors(selected, required=True)
         if errors or script.get("SourceFingerprint") != story_signature(p, level):
             raise core.UserError("Review and confirm the current video script before generating.")
         for i, scene in enumerate(p.get("Scenes", []), 1):

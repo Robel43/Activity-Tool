@@ -285,7 +285,9 @@ class HeyGenVideoTests(unittest.TestCase):
         runner = Runner(core.DATA, command=["fake-only"])
         runner.authenticated = lambda: True
         runner.execute = Mock(return_value=("Transient", "Unknown launch outcome"))
-        runner.step()
+        folder = core.DATA / "requests" / job["id"]
+        with patch("tools.codex_runner.Path.glob", return_value=iter([folder])):
+            runner.step()
         self.assertEqual(runner.execute.call_count, 1)
         result = core.read_json(core.DATA / "requests" / job["id"] / ".runner-result")
         self.assertEqual(result["state"], "Failed")
