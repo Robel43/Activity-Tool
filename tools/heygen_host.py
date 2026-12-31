@@ -111,7 +111,11 @@ def transfer_error(error):
     """Explain errors without exposing presigned URLs or credentials in logs/UI."""
     if isinstance(error, urllib.error.HTTPError):
         if error.code in (401, 403):
-            return "HeyGen image storage rejected the upload (HTTP " + str(error.code) + "). The signed upload may have expired."
+            return (
+                "HeyGen image storage rejected the upload (HTTP "
+                + str(error.code)
+                + "). The signed upload may have expired."
+            )
         if error.code == 412:
             return "HeyGen reports this upload destination already exists (HTTP 412). Keep the original asset batch; no duplicate video was submitted."
         return "HeyGen image storage returned HTTP " + str(error.code) + "."
@@ -163,9 +167,7 @@ def service_uploads(data, folder, *, opener=_open, validate_url=safe_url):
         received = {"sha256": asset["sha256"], "destination": destination}
         if receipts.get(name) == received:
             continue
-        request = urllib.request.Request(
-            url, data=raw, headers=headers, method="PUT"
-        )
+        request = urllib.request.Request(url, data=raw, headers=headers, method="PUT")
         with opener(request, timeout=90) as response:
             if not 200 <= response.status < 300:
                 raise ValueError("A HeyGen image upload did not finish.")
